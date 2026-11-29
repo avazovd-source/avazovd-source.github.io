@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Немецкий для Тафеля</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тёплый, ободряющий учебник для взрослой ученицы; крупно, спокойно, без спешки
+   IDEA: рабочая тетрадь на кухне Тафеля — ящик свежих овощей, кастрюля, говорящая коллега
+   PICTURE: SVG-сцена ящика с овощами и кастрюлей, из которой «говорит» немецкий; эмодзи-картинки у слов
+   COLOUR and TYPE: томатный #e4572e ведёт, баклажан #2d1e3e опора, жёлтый #ffc93c акцент; Nunito
+   LAYOUT: один столбец для телефона, крупные кнопки 48px, урок = Слова → Фразы → Диалог → Правило → Тест → В дороге */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#17121d);--ink:light-dark(#22182c,#f4eef8);--mut:light-dark(#6b5f75,#b8acc3);
+--card:light-dark(#fff6f1,#241b2c);--line:light-dark(#f0dcd2,#3a2e45);
+--tom:#e4572e;--tomd:light-dark(#c4421d,#ff8a66);--aub:light-dark(#2d1e3e,#2a1d38);--yel:#ffc93c;
+--der:light-dark(#2563c9,#7fb0ff);--die:light-dark(#cf2f2f,#ff8a8a);--das:light-dark(#178a4a,#6fdc9c);--pl:light-dark(#8a4fb0,#d3a6f0);
+--ok:light-dark(#178a4a,#6fdc9c);--bad:light-dark(#cf2f2f,#ff8a8a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:820px;margin:0 auto}
+h1{font-size:clamp(32px,7vw,48px);line-height:1.05;margin:0 0 10px;font-weight:900;text-wrap:balance}
+h2{font-size:26px;line-height:1.15;margin:0 0 12px;font-weight:900}
+h3{font-size:19px;margin:0 0 8px;font-weight:800}
+.hero{background:var(--tom);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center}
+.hero p{margin:0 0 16px;font-size:18px;opacity:.95}
+.hero svg{width:100%;height:auto;display:block}
+.big{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:12px 22px;border-radius:999px;border:0;background:var(--aub);color:#fff;font-weight:800;font-size:18px;text-decoration:none}
+.big.y{background:var(--yel);color:#2d1e3e}
+.pbar{height:10px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden;margin:6px 0 16px}
+.pbar i{display:block;height:100%;background:var(--yel);border-radius:9px}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.day{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;min-height:88px}
+.day b{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:var(--tom);color:#fff;font-size:26px;font-weight:900}
+.day.done b{background:var(--ok)}
+.day span{display:block;font-weight:800;line-height:1.2}
+.day small{display:block;color:var(--mut);font-size:14px;margin-top:3px}
+.setts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.tog{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:15px}
+.tog[aria-pressed=true]{background:var(--aub);border-color:var(--aub);color:#fff}
+.note{background:light-dark(#fff3cd,#3a3018);border-radius:14px;padding:12px 14px;font-size:15px;margin:12px 0}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;padding:8px 16px}
+.back{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:800}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:0 16px 8px;max-width:820px;margin:0 auto;scrollbar-width:none}
+.nav a{flex:none;padding:6px 12px;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.lhead{background:var(--aub);color:#fff}
+.lhead .pic{font-size:54px;letter-spacing:6px;line-height:1;margin-bottom:10px}
+.lhead p{margin:0;opacity:.9}
+.sec{border-bottom:2px solid var(--line)}
+.sec>.wrap>p.lead{color:var(--mut);margin:-4px 0 14px;font-size:15px}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.w{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;min-height:76px;width:100%}
+.w .e{font-size:38px;line-height:1;text-align:center}
+.w .de{font-weight:800;font-size:18px;line-height:1.2;display:block}
+.tr{display:block;color:var(--mut);font-size:15px}
+.ru{display:block;font-size:15px}
+.noTr .tr{display:none}
+.art-der{color:var(--der)}.art-die{color:var(--die)}.art-das{color:var(--das)}.art-pl{color:var(--pl)}
+.pl{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--tom);color:#fff;border:0;flex:none}
+.pl svg{width:18px;height:18px;fill:currentColor}
+.pl.s{background:var(--aub)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:14px;font-weight:700;margin-bottom:12px}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.ph:last-child{border:0}
+.ph .de{font-weight:800;font-size:18px;display:block}
+.ph .btns{display:flex;gap:6px}
+.dl{display:grid;gap:10px;margin-top:6px}
+.bub{max-width:88%;padding:10px 14px;border-radius:18px;background:var(--card);border:2px solid var(--line);text-align:left;width:fit-content}
+.bub.b{justify-self:end;background:light-dark(#ffe9df,#3b2430);border-color:light-dark(#f7c9b6,#5a3444)}
+.bub .who{display:block;font-size:13px;font-weight:800;color:var(--tomd)}
+.bub .de{display:block;font-weight:700;font-size:17px}
+.bub.on{outline:3px solid var(--yel)}
+.hideRu .dl .ru{filter:blur(5px)}
+.gram{background:var(--card);border-radius:18px;padding:16px 18px;border:2px solid var(--line)}
+.gram table{border-collapse:collapse;width:100%;margin:8px 0;font-size:16px}
+.gram td,.gram th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.gram p{margin:8px 0}
+.tip{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;margin-top:14px;padding:14px;border-radius:16px;background:light-dark(#eaf6ef,#1a2a22)}
+.tip b{font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:44px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);text-align:left;line-height:1.15}
+.chip small{display:block;color:var(--mut);font-size:13px}
+.quiz{background:var(--card);border-radius:20px;padding:18px;border:2px solid var(--line)}
+.qn{color:var(--mut);font-size:14px;font-weight:700}
+.qq{font-size:22px;font-weight:800;margin:6px 0 14px;line-height:1.25}
+.opts{display:grid;gap:8px}
+.opt{min-height:52px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);text-align:left;font-weight:700;font-size:17px}
+.opt.ok{border-color:var(--ok);background:light-dark(#e2f5ea,#183326)}
+.opt.bad{border-color:var(--bad);background:light-dark(#fde5e5,#3a1d1d)}
+.res{font-size:20px;font-weight:800;margin:6px 0 12px}
+.go{background:var(--aub);color:#fff}
+.player{background:var(--aub);color:#fff;border-radius:22px;padding:20px;text-align:center}
+.player .now{min-height:150px;display:grid;place-content:center;gap:4px}
+.player .now .e{font-size:56px;line-height:1}
+.player .now .de{font-size:26px;font-weight:900;line-height:1.2}
+.player .now .ru{font-size:17px;opacity:.85}
+.player .ctr{display:flex;justify-content:center;gap:12px;margin-top:14px}
+.player .ctr button{width:60px;height:60px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;display:grid;place-items:center}
+.player .ctr button.main{background:var(--yel);color:#2d1e3e;width:72px;height:72px}
+.player .ctr svg{width:24px;height:24px;fill:currentColor}
+.player .cnt{font-size:14px;opacity:.8;margin-top:10px}
+.player .ph2{font-size:14px;color:var(--yel);font-weight:800;min-height:20px}
+.foot{color:var(--mut);font-size:14px;text-align:center}
+.next{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cert{text-align:center;padding:20px;border-radius:20px;background:var(--yel);color:#2d1e3e;margin-top:14px}
+.cert b{display:block;font-size:26px;font-weight:900}
+[hidden]{display:none!important}
+@media(max-width:600px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero svg{max-width:340px;margin:0 auto}.w{grid-template-columns:44px minmax(0,1fr) auto}.w .e{font-size:32px}}
+@media(prefers-reduced-motion:no-preference){.wave{animation:wv 1.6s ease-in-out infinite}.wave.d2{animation-delay:.3s}.wave.d3{animation-delay:.6s}@keyframes wv{0%,100%{opacity:.25}50%{opacity:1}}}
+</style>
+</head>
+<body>
+
+<div id="home">
+<header class="band hero">
+<div class="wrap">
+<div>
+<h1>Немецкий для кухни Тафеля</h1>
+<p>10 дней по 15–20 минут. Слова, фразы и диалоги для работы на кухне и на выдаче в Нюрнберге. Каждое слово можно послушать.</p>
+<div class="pbar" aria-label="Прогресс"><i id="pb" style="width:0%"></i></div>
+<button class="big y" id="cont">Начать: День 1</button>
+</div>
+<svg viewBox="0 0 360 270" role="img" aria-label="Ящик с овощами и кастрюля говорят по-немецки">
+<ellipse cx="185" cy="252" rx="160" ry="12" fill="#000" opacity=".15"/>
+<g>
+<path d="M232 150h96l-8 88a10 10 0 0 1-10 9h-60a10 10 0 0 1-10-9z" fill="#2d1e3e"/>
+<rect x="224" y="140" width="112" height="14" rx="7" fill="#45325a"/>
+<rect x="268" y="128" width="24" height="10" rx="5" fill="#45325a"/>
+<path d="M240 160h80" stroke="#fff" stroke-opacity=".18" stroke-width="4" stroke-linecap="round"/>
+<path class="wave" d="M262 118c-8-12 8-18 0-32" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path class="wave d2" d="M282 116c-8-12 8-18 0-32" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path class="wave d3" d="M302 118c-8-12 8-18 0-32" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
+</g>
+<g>
+<circle cx="70" cy="150" r="24" fill="#c4421d"/><circle cx="64" cy="143" r="7" fill="#fff" opacity=".35"/>
+<path d="M62 128l8 6 8-6-4 9h-8z" fill="#2e9e44"/>
+<circle cx="118" cy="140" r="28" fill="#f2c80f"/><circle cx="110" cy="132" r="8" fill="#fff" opacity=".4"/>
+<path d="M150 158l40-48 10 8-40 48z" fill="#ff8c1a"/><path d="M190 110l10-14 6 4-4 14z" fill="#2e9e44"/>
+<circle cx="168" cy="160" r="20" fill="#2e9e44"/><circle cx="182" cy="152" r="16" fill="#46b85c"/>
+<circle cx="96" cy="168" r="18" fill="#a66999"/>
+</g>
+<g>
+<rect x="34" y="160" width="182" height="86" rx="8" fill="#b9783f"/>
+<rect x="34" y="160" width="182" height="12" rx="6" fill="#d39457"/>
+<path d="M34 196h182M34 222h182" stroke="#8a5528" stroke-width="5"/>
+<path d="M78 172v74M172 172v74" stroke="#8a5528" stroke-width="4" opacity=".6"/>
+</g>
+<g>
+<path d="M18 22h168a14 14 0 0 1 14 14v38a14 14 0 0 1-14 14H74l-22 20 4-20H18A14 14 0 0 1 4 74V36a14 14 0 0 1 14-14z" fill="#fff"/>
+<text x="102" y="52" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="22" fill="#e4572e">Guten Morgen!</text>
+<text x="102" y="76" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="700" font-size="15" fill="#2d1e3e">[гу́тэн мо́рген]</text>
+</g>
+</svg>
+</div>
+</header>
+
+<section class="band">
+<div class="wrap">
+<h2>10 уроков</h2>
+<div class="days" id="days"></div>
+<div class="setts" id="setts"></div>
+<div class="note" id="vnote" hidden></div>
+<div class="note"><b>Как заниматься в дороге.</b> Наденьте наушники, откройте урок дня и включите «Слушать в дороге»: диктор скажет слово по-немецки, затем перевод, затем медленно — а вы повторяете вслух в паузе. Экран телефона должен оставаться включённым. Дома или в тихом месте пройдите тест в конце урока.</div>
+<p class="foot">Цвета рода: <b class="art-der">der — мужской</b> · <b class="art-die">die — женский</b> · <b class="art-das">das — средний</b> · <b class="art-pl">die — множественное</b></p>
+</div>
+</section>
+</div>
+
+<div id="lesson" hidden>
+<div class="top">
+<div class="wrap"><button class="back" id="back">← Все уроки</button><b id="ltop"></b></div>
+<nav class="nav" aria-label="Разделы урока">
+<a href="#" data-go="s-w">Слова</a><a href="#" data-go="s-p">Фразы</a><a href="#" data-go="s-d">Диалог</a><a href="#" data-go="s-g">Правило</a><a href="#" data-go="s-q">Тест</a><a href="#" data-go="s-c">В дороге</a>
+</nav>
+</div>
+<div id="lbody"></div>
+</div>
+
+<script>
+{
+const D=[
+{t:"Первый день в Тафеле",de:"Der erste Tag",pic:"👋🏠🧑‍🍳",
+w:[["🙋‍♀️","die Ehrenamtliche","ди э́ренамтлихе","волонтёрка"],["🧑‍🍳","der Koch / die Köchin","дэр кох / ди кё́хин","повар / повариха"],["👩‍💼","die Leiterin","ди ла́йтэрин","руководительница"],["🏠","die Tafel","ди та́фэль","Тафель (продуктовая помощь)"],["🕗","die Schicht","ди шихьт","смена"],["👥","das Team","дас тим","команда"],["👚","die Schürze","ди шю́рцэ","фартук"],["🔑","der Schlüssel","дэр шлю́ссэль","ключ"],["🚪","der Eingang","дэр а́йнганг","вход"],["🧥","die Garderobe","ди гардэро́бэ","раздевалка"]],
+p:[["Grüß Gott! / Servus!","грюс гот / зэ́рвус","Здравствуйте! / Привет! (так говорят в Баварии)"],["Ich bin neu hier.","ихь бин ной хи́р","Я здесь новенькая."],["Freut mich!","фройт михь","Очень приятно!"],["Ich spreche ein bisschen Deutsch.","ихь шпрэ́хе айн би́сьхен дойч","Я немного говорю по-немецки."],["Wann beginnt die Schicht?","ван бэги́нт ди шихьт","Когда начинается смена?"],["Wo soll ich anfangen?","во золь ихь а́нфанген","С чего мне начать?"]],
+d:{a:"Frau Becker, руководитель",b:"Вы",l:[["a","Grüß Gott! Sind Sie neu hier?","Здравствуйте! Вы здесь новенькая?"],["b","Ja, ich bin die Neue in der Küche.","Да, я новенькая на кухне."],["a","Herzlich willkommen! Ich bin Frau Becker, die Leiterin.","Добро пожаловать! Я фрау Беккер, руководитель."],["b","Freut mich, Frau Becker.","Очень приятно, фрау Беккер."],["a","Die Schicht beginnt um acht Uhr. Die Schürze ist in der Garderobe.","Смена начинается в восемь. Фартук — в раздевалке."],["b","Danke! Wo soll ich anfangen?","Спасибо! С чего мне начать?"],["a","Zuerst Hände waschen, dann Gemüse schneiden.","Сначала помыть руки, потом резать овощи."],["b","Alles klar!","Всё понятно!"]]},
+g:`<h3>«Sie» и «du» — на «вы» и на «ты»</h3><p><b>Sie</b> (с большой буквы) — вежливое «Вы». В Тафеле волонтёры часто сразу переходят на <b>du</b>. Если не уверены — говорите <b>Sie</b>, вас поправят: <i>„Wir duzen uns hier.“</i> [вир ду́цэн унс хи́р] — «Мы здесь на ты».</p><table><tr><th>быть — sein</th><th></th></tr><tr><td>ich <b>bin</b></td><td>я есть</td></tr><tr><td>du <b>bist</b></td><td>ты</td></tr><tr><td>er / sie <b>ist</b></td><td>он / она</td></tr><tr><td>wir <b>sind</b></td><td>мы</td></tr><tr><td>Sie <b>sind</b></td><td>Вы</td></tr></table>`,
+tip:"В Нюрнберге вместо «Guten Tag» часто говорят «Grüß Gott» (днём) и «Servus» (по-дружески). Прощаются: «Tschüss» [чюс] или «Ade» [адэ́]."},
+
+{t:"Кухня: посуда и техника",de:"Die Küche",pic:"🔪🍳🍲",
+w:[["🔪","das Messer","дас мэ́ссэр","нож"],["🪵","das Schneidebrett","дас шна́йдэбрэт","разделочная доска"],["🍲","der Topf","дэр топф","кастрюля"],["🍳","die Pfanne","ди пфа́ннэ","сковорода"],["🥣","die Schüssel","ди шю́ссэль","миска"],["🥄","der Löffel","дэр лё́ффэль","ложка"],["🍜","die Kelle","ди кэ́ллэ","половник"],["🔥","der Herd","дэр хэрт","плита"],["♨️","der Backofen","дэр ба́кофэн","духовка"],["🧊","der Kühlschrank","дэр кю́льшранк","холодильник"],["🚰","die Spüle","ди шпю́лэ","мойка"],["⭕","der Deckel","дэр дэ́ккэль","крышка"]],
+p:[["Wo ist das Messer?","во ист дас мэ́ссэр","Где нож?"],["Ich brauche einen großen Topf.","ихь бра́ухе а́йнэн гро́сэн топф","Мне нужна большая кастрюля."],["Vorsicht, der Herd ist heiß!","фо́рзихьт, дэр хэрт ист хайс","Осторожно, плита горячая!"],["Das kommt in den Kühlschrank.","дас комт ин дэн кю́льшранк","Это идёт в холодильник."],["Wo liegt der Deckel?","во ликт дэр дэ́ккэль","Где лежит крышка?"],["Kannst du mir die Pfanne geben?","канст ду ми́р ди пфа́ннэ гэ́бэн","Дашь мне сковороду?"]],
+d:{a:"Thomas, повар",b:"Вы",l:[["a","Kannst du mir bitte die große Schüssel geben?","Дашь мне, пожалуйста, большую миску?"],["b","Ja, klar. Hier, bitte.","Да, конечно. Вот, пожалуйста."],["a","Danke. Und wo ist das Schneidebrett?","Спасибо. А где разделочная доска?"],["b","Das Schneidebrett liegt neben der Spüle.","Доска лежит возле мойки."],["a","Super. Vorsicht, der Herd ist heiß!","Отлично. Осторожно, плита горячая!"],["b","Danke, ich passe auf.","Спасибо, я осторожно."]]},
+g:`<h3>der, die, das — род слова</h3><p>Род в немецком часто <b>не совпадает</b> с русским: <i>der Löffel</i> (ложка — мужской), <i>das Messer</i> (нож — средний). Поэтому учите слово <b>всегда вместе с артиклем</b> — как одно целое: «дэр-топф», «ди-пфаннэ».</p><table><tr><th>определённый</th><th>неопределённый</th></tr><tr><td><b class="art-der">der</b> Topf</td><td><b>ein</b> Topf</td></tr><tr><td><b class="art-die">die</b> Pfanne</td><td><b>eine</b> Pfanne</td></tr><tr><td><b class="art-das">das</b> Messer</td><td><b>ein</b> Messer</td></tr></table><p>Цвета в курсе помогут: синий — der, красный — die, зелёный — das.</p>`,
+tip:"Главное слово безопасности на кухне — «Vorsicht!» [фо́рзихьт] — «Осторожно!». Если несёте горячее за спиной коллеги, говорите «Vorsicht, heiß!»."},
+
+{t:"Сортируем овощи и фрукты",de:"Obst und Gemüse",pic:"🥕🍅🥔",
+w:[["🥔","die Kartoffel","ди карто́ффэль","картофель"],["🧅","die Zwiebel","ди цви́бэль","лук"],["🥕","die Karotte","ди каро́ттэ","морковь"],["🍅","die Tomate","ди тома́тэ","помидор"],["🥒","die Gurke","ди гу́ркэ","огурец"],["🍎","der Apfel","дэр а́пфэль","яблоко"],["🥬","der Salat","дэр зала́т","салат"],["📦","die Kiste","ди ки́стэ","ящик"],["🗑️","die Tonne","ди то́ннэ","мусорный бак"],["✨","frisch","фриш","свежий"],["🤢","faul","фауль","гнилой"],["🦠","schimmelig","ши́ммэлихь","заплесневелый"]],
+p:[["Das ist noch gut.","дас ист нох гут","Это ещё хорошее."],["Das ist faul, das kommt weg.","дас ист фауль, дас комт вэк","Это гнилое, выбрасываем."],["In welche Kiste?","ин вэ́льхе ки́стэ","В какой ящик?"],["Die Äpfel sind schimmelig.","ди э́пфэль зинт ши́ммэлихь","Яблоки заплесневели."],["Wir sortieren das Gemüse.","вир зорти́рэн дас гэмю́зэ","Мы сортируем овощи."],["Ist das noch essbar?","ист дас нох э́сбар","Это ещё съедобно?"]],
+d:{a:"Anna, коллега",b:"Вы",l:[["a","Heute haben wir viel Gemüse vom Großmarkt.","Сегодня у нас много овощей с оптового рынка."],["b","Was soll ich machen?","Что мне делать?"],["a","Bitte sortieren: Gutes in die grüne Kiste, Faules in die Tonne.","Сортируй, пожалуйста: хорошее — в зелёный ящик, гнилое — в бак."],["b","Und diese Tomaten? Sie sind ein bisschen weich.","А эти помидоры? Они немного мягкие."],["a","Weich ist okay, die kommen in die Suppe. Schimmel kommt weg.","Мягкие — нормально, они пойдут в суп. Плесень — выбрасываем."],["b","Verstanden.","Поняла."]]},
+g:`<h3>Множественное число</h3><p>Во множественном числе артикль <b>всегда die</b> — для всех родов. А вот окончание надо запоминать:</p><table><tr><th>одно</th><th>много</th></tr><tr><td>die Tomate</td><td>die Tomate<b>n</b></td></tr><tr><td>die Kartoffel</td><td>die Kartoffel<b>n</b></td></tr><tr><td>der Apfel</td><td>die <b>Ä</b>pfel</td></tr><tr><td>die Kiste</td><td>die Kiste<b>n</b></td></tr></table><p><b>Вопрос «да/нет»:</b> глагол встаёт на первое место. <i>Das <b>ist</b> gut.</i> → <i><b>Ist</b> das gut?</i></p>`,
+tip:"Нюрнбергская Тафель получает много овощей с оптового рынка (Großmarkt) и от фермеров, поэтому сортировка — одна из главных задач на кухне."},
+
+{t:"Продукты и срок годности",de:"Lebensmittel",pic:"🥛🍞🧀",
+w:[["🍞","das Brot","дас брот","хлеб"],["🥐","das Brötchen","дас брё́тьхен","булочка"],["🥛","die Milch","ди мильхь","молоко"],["🍦","der Joghurt","дэр йо́гурт","йогурт"],["🧀","der Käse","дэр кэ́зэ","сыр"],["🥩","das Fleisch","дас фляйш","мясо"],["🍗","das Hähnchen","дас хэ́нхен","курица"],["🥚","die Eier","ди а́йэр","яйца","p"],["🥫","die Dose","ди до́зэ","консервная банка"],["📅","das MHD","дас эм-ха-дэ́","срок годности"],["⛔","abgelaufen","а́пгэлауфэн","просрочен"],["❄️","gekühlt","гэкю́льт","охлаждённый"]],
+p:[["Das MHD ist morgen.","дас эм-ха-дэ́ ист мо́ргэн","Срок годности — до завтра."],["Das ist abgelaufen.","дас ист а́пгэлауфэн","Это просрочено."],["Fleisch muss gekühlt werden.","фляйш мус гэкю́льт вэ́рдэн","Мясо нужно хранить в холоде."],["Das Brot ist von gestern.","дас брот ист фон гэ́стэрн","Хлеб вчерашний."],["Bitte in den Kühlraum bringen.","би́ттэ ин дэн кю́льраум бри́нгэн","Пожалуйста, отнеси в холодильную камеру."],["Wie lange ist das haltbar?","ви ла́нгэ ист дас ха́льтбар","Сколько это хранится?"]],
+d:{a:"Frau Becker, руководитель",b:"Вы",l:[["a","Die Lieferung vom Supermarkt ist da. Kannst du die Milch kontrollieren?","Привезли товар из супермаркета. Проверишь молоко?"],["b","Ja. Das MHD war gestern.","Да. Срок годности был вчера."],["a","Bei Milch ist das okay, wenn sie gut riecht. Und das Hähnchen?","Для молока это нормально, если оно хорошо пахнет. А курица?"],["b","Hier steht: zu verbrauchen bis heute.","Тут написано: употребить до сегодня."],["a","Dann kochen wir es heute. Bitte sofort in den Kühlschrank.","Тогда готовим её сегодня. Сразу в холодильник, пожалуйста."],["b","Mache ich.","Сделаю."]]},
+g:`<h3>Две надписи на упаковке</h3><table><tr><td><b>mindestens haltbar bis</b><br>(MHD)</td><td>«годен как минимум до». После даты продукт часто ещё хороший — его проверяют: вид, запах.</td></tr><tr><td><b>zu verbrauchen bis</b></td><td>«употребить до». Мясо, рыба, фарш. <b>После даты — нельзя!</b></td></tr></table><h3>Когда?</h3><table><tr><td><b>gestern</b> [гэ́стэрн]</td><td>вчера</td></tr><tr><td><b>heute</b> [хо́йтэ]</td><td>сегодня</td></tr><tr><td><b>morgen</b> [мо́ргэн]</td><td>завтра</td></tr></table>`,
+tip:"Решение, выдавать ли продукт после MHD, принимает руководитель смены. Если сомневаетесь, спросите: «Ist das noch okay?» [ист дас нох окэ́й]."},
+
+{t:"Готовим: глаголы кухни",de:"Kochen",pic:"🥔🔪🍲",
+w:[["💧","waschen","ва́шэн","мыть"],["🥔","schälen","шэ́лэн","чистить (кожуру)"],["🔪","schneiden","шна́йдэн","резать"],["🍲","kochen","ко́хэн","варить, готовить"],["🍳","braten","бра́тэн","жарить"],["🥄","rühren","рю́рэн","мешать"],["🌿","würzen","вю́рцэн","приправлять"],["👅","abschmecken","а́пшмэккэн","пробовать на вкус"],["🥧","backen","ба́ккэн","печь"],["♨️","aufwärmen","а́уфвэрмэн","разогревать"],["🧂","das Salz","дас зальц","соль"],["🌶️","der Pfeffer","дэр пфэ́ффэр","перец"]],
+p:[["Schneide die Zwiebeln klein.","шна́йдэ ди цви́бэльн кляйн","Нарежь лук мелко."],["Schäl bitte die Kartoffeln.","шэль би́ттэ ди карто́ффэльн","Почисть, пожалуйста, картошку."],["In Würfel oder in Scheiben?","ин вю́рфэль о́дэр ин ша́йбэн","Кубиками или кружочками?"],["Die Suppe muss zehn Minuten kochen.","ди зу́ппэ мус цэн мину́тэн ко́хэн","Суп должен вариться десять минут."],["Kannst du mal abschmecken?","канст ду маль а́пшмэккэн","Попробуешь на вкус?"],["Es fehlt noch Salz.","эс фэльт нох зальц","Не хватает соли."]],
+d:{a:"Thomas, повар",b:"Вы",l:[["a","Heute kochen wir Gemüsesuppe für sechzig Personen.","Сегодня варим овощной суп на шестьдесят человек."],["b","Gut. Was soll ich machen?","Хорошо. Что мне делать?"],["a","Schäl bitte die Kartoffeln und schneide sie in Würfel.","Почисть картошку и нарежь кубиками."],["b","Groß oder klein?","Крупно или мелко?"],["a","Klein, bitte. Danach die Karotten in Scheiben.","Мелко. Потом морковь кружочками."],["b","Okay. Soll ich auch die Zwiebeln schneiden?","Хорошо. Лук тоже нарезать?"],["a","Ja, gern. Und dann gut rühren, damit nichts anbrennt.","Да, давай. И потом хорошо мешай, чтобы не пригорело."]]},
+g:`<h3>Просьба-команда (повелительное наклонение)</h3><p>На кухне все говорят коротко. Для «ты» берём глагол без <b>-en</b>:</p><table><tr><th>глагол</th><th>«ты»</th><th>«Вы»</th></tr><tr><td>schneiden</td><td><b>Schneide!</b></td><td>Schneiden Sie!</td></tr><tr><td>schälen</td><td><b>Schäl!</b></td><td>Schälen Sie!</td></tr><tr><td>waschen</td><td><b>Wasch!</b></td><td>Waschen Sie!</td></tr></table><p><b>Отделяемая приставка:</b> abschmecken → Ich <b>schmecke</b> die Suppe <b>ab</b>. Приставка уходит в конец.</p>`,
+tip:"«Würfel» — это кубики (и игральный кубик), «Scheiben» — кружки или ломтики, «Streifen» [штра́йфэн] — соломка."},
+
+{t:"Гигиена и безопасность",de:"Hygiene",pic:"🧼🧤🧽",
+w:[["🧼","die Hände waschen","ди хэ́ндэ ва́шэн","мыть руки"],["🧤","die Handschuhe","ди ха́нтшуэ","перчатки","p"],["👒","das Haarnetz","дас ха́рнэц","сеточка для волос"],["🧴","das Desinfektionsmittel","дас дэзинфэкцио́нсмиттэль","дезинфицирующее средство"],["🧽","der Lappen","дэр ла́ппэн","тряпка"],["🧹","putzen","пу́цэн","убирать, чистить"],["✨","sauber","за́убэр","чистый"],["🟤","schmutzig","шму́цихь","грязный"],["🗑️","der Müll","дэр мюль","мусор"],["🔥","heiß","хайс","горячий"],["⚠️","Vorsicht!","фо́рзихьт","осторожно!"],["🩹","der Erste-Hilfe-Kasten","дэр э́рстэ-хи́льфэ-ка́стэн","аптечка"]],
+p:[["Bitte Handschuhe anziehen.","би́ттэ ха́нтшуэ а́нцииэн","Наденьте перчатки, пожалуйста."],["Ich muss mir die Hände waschen.","ихь мус ми́р ди хэ́ндэ ва́шэн","Мне нужно помыть руки."],["Wo ist der Müll?","во ист дэр мюль","Где мусор?"],["Der Boden ist nass. Vorsicht!","дэр бо́дэн ист нас. фо́рзихьт","Пол мокрый. Осторожно!"],["Ich habe mich geschnitten.","ихь ха́бэ михь гэшни́ттэн","Я порезалась."],["Wo ist der Erste-Hilfe-Kasten?","во ист дэр э́рстэ-хи́льфэ-ка́стэн","Где аптечка?"]],
+d:{a:"Frau Becker, руководитель",b:"Вы",l:[["a","Bevor wir anfangen: Haare zusammen und Haarnetz auf, bitte.","Прежде чем начнём: волосы собрать и сеточку надеть, пожалуйста."],["b","Natürlich. Wo sind die Handschuhe?","Конечно. Где перчатки?"],["a","In der Schublade neben der Spüle.","В ящике возле мойки."],["b","Danke. Und danach putze ich die Arbeitsfläche?","Спасибо. А потом я мою рабочий стол?"],["a","Genau. Erst mit Wasser, dann mit Desinfektionsmittel.","Именно. Сначала водой, потом дезинфекцией."],["b","Alles klar.","Всё понятно."]]},
+g:`<h3>Модальные глаголы: надо, могу, должна</h3><p>Модальный глагол стоит на <b>втором месте</b>, а основной глагол уходит <b>в конец</b>:</p><table><tr><td>Ich <b>muss</b> die Hände <b>waschen</b>.</td><td>Мне надо помыть руки.</td></tr><tr><td>Ich <b>kann</b> das <b>machen</b>.</td><td>Я могу это сделать.</td></tr><tr><td><b>Soll</b> ich den Boden <b>putzen</b>?</td><td>Мне помыть пол?</td></tr><tr><td><b>Darf</b> ich das <b>nehmen</b>?</td><td>Можно мне это взять?</td></tr></table>`,
+tip:"Если что-то случилось — сразу скажите руководителю смены. В Германии экстренный номер — 112 (скорая и пожарные)."},
+
+{t:"Количество, числа, время",de:"Mengen und Zahlen",pic:"⚖️🕐🍽️",extra:"num",
+w:[["⚖️","das Kilo","дас ки́ло","килограмм"],["🪶","das Gramm","дас грам","грамм"],["🫗","der Liter","дэр ли́тэр","литр"],["1️⃣","das Stück","дас штюк","штука"],["🍽️","die Portion","ди порцио́н","порция"],["🌗","die Hälfte","ди хэ́льфтэ","половина"],["📈","viel","филь","много"],["📉","wenig","вэ́нихь","мало"],["👌","genug","гэну́к","достаточно"],["🕐","die Uhr","ди у́р","часы; час (время)"],["⏱️","die Minute","ди мину́тэ","минута"],["☕","die Pause","ди па́узэ","перерыв"]],
+p:[["Wie viel brauchen wir?","ви филь бра́ухен вир","Сколько нам нужно?"],["Zwei Kilo Kartoffeln, bitte.","цвай ки́ло карто́ффэльн, би́ттэ","Два кило картошки, пожалуйста."],["Wie viele Portionen?","ви фи́лэ порцио́нэн","Сколько порций?"],["Wie spät ist es?","ви шпэт ист эс","Который час?"],["Es ist halb zehn.","эс ист хальп цэн","Половина десятого (9:30)."],["Um zwölf Uhr ist Pause.","ум цвёльф у́р ист па́узэ","В двенадцать — перерыв."]],
+d:{a:"Thomas, повар",b:"Вы",l:[["a","Wie viele Portionen brauchen wir heute?","Сколько порций нам сегодня нужно?"],["b","Frau Becker sagt: achtzig Portionen.","Фрау Беккер говорит: восемьдесят порций."],["a","Okay, dann brauchen wir zehn Kilo Kartoffeln und drei Liter Sahne.","Хорошо, тогда нужно десять кило картошки и три литра сливок."],["b","Wir haben nur zwei Liter Sahne.","У нас только два литра сливок."],["a","Das ist genug. Wie spät ist es?","Этого хватит. Который час?"],["b","Es ist Viertel nach neun.","Четверть десятого."],["a","Gut. Um halb zwölf beginnt die Ausgabe.","Хорошо. В половине двенадцатого начинается выдача."]]},
+g:`<h3>Время — внимание, ловушка!</h3><table><tr><td><b>halb zehn</b></td><td>9:30 (половина <i>десятого</i>, как по-русски)</td></tr><tr><td><b>Viertel nach neun</b></td><td>9:15 (четверть после девяти)</td></tr><tr><td><b>Viertel vor zwölf</b></td><td>11:45 (без четверти двенадцать)</td></tr><tr><td><b>um acht Uhr</b></td><td>в восемь часов</td></tr></table><h3>Числа после 20 — «наоборот»</h3><p>21 = <b>einundzwanzig</b> — «один-и-двадцать». 35 = fünfunddreißig. Сначала единицы, потом десятки.</p>`,
+tip:"Нажимайте на числа ниже — слушайте и повторяйте. Числа лучше всего тренировать в дороге: читайте вслух номера автобусов и цены на рекламе."},
+
+{t:"Выдача: говорим с клиентами",de:"Die Ausgabe",pic:"🛍️🍞🙂",
+w:[["🧑","der Kunde / die Kundin","дэр ку́ндэ / ди ку́ндин","клиент / клиентка"],["🛍️","die Ausgabe","ди а́усгабэ","выдача"],["🪪","der Ausweis","дэр а́усвайс","удостоверение, карточка"],["👜","die Tüte","ди тю́тэ","пакет"],["🔢","die Nummer","ди ну́ммэр","номер"],["🚶‍♀️","die Schlange","ди шла́нгэ","очередь"],["⏳","warten","ва́ртэн","ждать"],["✋","nehmen","нэ́мэн","брать"],["🤲","geben","гэ́бэн","давать"],["🐖","das Schweinefleisch","дас шва́йнэфляйш","свинина"],["🥗","vegetarisch","вэгэта́риш","вегетарианский"],["✅","halal","хала́ль","халяль"]],
+p:[["Was möchten Sie?","вас мё́хьтэн зи","Что вы хотите?"],["Möchten Sie Suppe?","мё́хьтэн зи зу́ппэ","Хотите суп?"],["Da ist Schweinefleisch drin.","да ист шва́йнэфляйш дрин","Здесь есть свинина."],["Nur eins pro Person, bitte.","нур айнс про пэрзо́н, би́ттэ","Только одно на человека, пожалуйста."],["Bitte warten Sie kurz.","би́ттэ ва́ртэн зи курц","Подождите, пожалуйста, немного."],["Einen schönen Tag noch!","а́йнэн шё́нэн так нох","Хорошего дня!"]],
+d:{a:"Клиентка",b:"Вы",l:[["a","Guten Tag! Was gibt es heute?","Добрый день! Что сегодня есть?"],["b","Guten Tag! Heute gibt es Linsensuppe und Brot.","Добрый день! Сегодня чечевичный суп и хлеб."],["a","Ist in der Suppe Fleisch?","В супе есть мясо?"],["b","Nein, die Suppe ist vegetarisch.","Нет, суп вегетарианский."],["a","Super. Kann ich zwei Brötchen haben?","Отлично. Можно мне две булочки?"],["b","Leider nur eins pro Person.","К сожалению, только одну на человека."],["a","Kein Problem. Danke!","Без проблем. Спасибо!"],["b","Gern geschehen. Einen schönen Tag noch!","Пожалуйста. Хорошего дня!"]]},
+g:`<h3>Вежливо: «möchten» и «es gibt»</h3><p>С клиентами говорим <b>Sie</b> и <b>möchten</b> («хотели бы») — это вежливее, чем «wollen».</p><table><tr><td>ich <b>möchte</b></td><td>я хотела бы</td></tr><tr><td>Sie <b>möchten</b></td><td>Вы хотели бы</td></tr></table><p><b>Es gibt</b> = «есть, имеется»: <i>Heute <b>gibt es</b> Suppe.</i> — Сегодня есть суп. Вопрос: <i>Was <b>gibt es</b> heute?</i></p><p><b>Leider</b> [ла́йдэр] — «к сожалению» — смягчает любой отказ.</p>`,
+tip:"Многие клиенты Тафеля тоже плохо говорят по-немецки. Короткие фразы, улыбка и жест помогают больше, чем идеальная грамматика."},
+
+{t:"В команде: понять и попросить",de:"Im Team",pic:"🤝📋❓",extra:"days",
+w:[["💡","verstehen","фэрштэ́эн","понимать"],["🔁","wiederholen","видэрхо́лэн","повторить"],["🐢","langsam","ла́нгзам","медленно"],["⚡","schnell","шнэль","быстро"],["✅","fertig","фэ́ртихь","готово, закончила"],["🤝","helfen","хэ́льфэн","помогать"],["❓","fragen","фра́гэн","спрашивать"],["📋","der Schichtplan","дэр ши́хьтплан","график смен"],["🤒","krank","кранк","больная"],["🌴","frei","фрай","свободна, выходной"],["📞","anrufen","а́нруфэн","звонить"],["🙏","Entschuldigung","энтшу́льдигунг","извините"]],
+p:[["Entschuldigung, ich verstehe das nicht.","энтшу́льдигунг, ихь фэрштэ́э дас нихьт","Извините, я этого не понимаю."],["Können Sie das bitte wiederholen?","кё́ннэн зи дас би́ттэ видэрхо́лэн","Можете, пожалуйста, повторить?"],["Bitte etwas langsamer.","би́ттэ э́твас ла́нгзамэр","Помедленнее, пожалуйста."],["Ich bin fertig. Was kann ich noch machen?","ихь бин фэ́ртихь. вас кан ихь нох ма́хэн","Я закончила. Что ещё сделать?"],["Kann ich dir helfen?","кан ихь ди́р хэ́льфэн","Тебе помочь?"],["Ich bin krank, ich komme heute nicht.","ихь бин кранк, ихь ко́ммэ хо́йтэ нихьт","Я заболела, сегодня не приду."]],
+d:{a:"Frau Becker (по телефону)",b:"Вы",l:[["b","Hallo Frau Becker, ich bin es, aus der Küche.","Алло, фрау Беккер, это я, с кухни."],["a","Hallo! Was gibt es?","Привет! Что случилось?"],["b","Ich bin leider krank. Ich komme heute nicht.","Я, к сожалению, заболела. Сегодня не приду."],["a","Oh, gute Besserung! Kommst du am Donnerstag?","Ой, выздоравливай! В четверг придёшь?"],["b","Ja, am Donnerstag bin ich wieder da.","Да, в четверг я снова буду."],["a","Prima. Ich ändere den Schichtplan.","Отлично. Я поменяю график."],["b","Danke schön. Tschüss!","Большое спасибо. Пока!"]]},
+g:`<h3>nicht и kein — два «не»</h3><table><tr><td><b>nicht</b> — с глаголом, прилагательным</td><td>Ich komme <b>nicht</b>. Das ist <b>nicht</b> gut.</td></tr><tr><td><b>kein / keine</b> — вместо «ein» с существительным</td><td>Ich habe <b>kein</b> Messer. Wir haben <b>keine</b> Milch.</td></tr></table><h3>Дни недели — с «am»</h3><p><i><b>am</b> Montag</i> — в понедельник, <i><b>am</b> Freitag</i> — в пятницу. Нажимайте на дни ниже, чтобы послушать.</p>`,
+tip:"Не понимать — нормально! Фраза «Bitte etwas langsamer» — ваш лучший друг. Немцы охотно повторяют, если их попросить."},
+
+{t:"Повторение и итоговый тест",de:"Wiederholung",pic:"🏆😊🌇",final:1,
+w:[["🌇","der Feierabend","дэр фа́йэрабэнт","конец рабочего дня"],["😮‍💨","anstrengend","а́нштрэнгэнт","утомительно"],["😊","zufrieden","цуфри́дэн","довольный"],["😋","lecker","лэ́ккэр","вкусно"],["👭","die Kollegin","ди коллэ́гин","коллега (женщина)"],["🎁","die Spende","ди шпэ́ндэ","пожертвование"],["🙌","gemeinsam","гэма́йнзам","вместе"],["🗓️","das Wochenende","дас во́хэнэндэ","выходные"],["🙂","Wie geht es?","ви гэт эс","Как дела?"],["👍","Gut, danke!","гут, да́нкэ","Хорошо, спасибо!"]],
+p:[["Wie geht es Ihnen?","ви гэт эс и́нэн","Как у Вас дела?"],["Das war lecker!","дас вар лэ́ккэр","Было вкусно!"],["Vielen Dank für die Hilfe!","фи́лэн данк фюр ди хи́льфэ","Большое спасибо за помощь!"],["Schönes Wochenende!","шё́нэс во́хэнэндэ","Хороших выходных!"],["Bis morgen!","бис мо́ргэн","До завтра!"],["Schönen Feierabend!","шё́нэн фа́йэрабэнт","Хорошего вечера после работы!"]],
+d:{a:"Anna, коллега",b:"Вы",l:[["a","Feierabend! Wie war dein Tag?","Конец смены! Как прошёл твой день?"],["b","Anstrengend, aber schön. Wir haben hundert Portionen gekocht.","Утомительно, но хорошо. Мы приготовили сто порций."],["a","Super gemacht! Die Kunden waren sehr zufrieden.","Молодцы! Клиенты были очень довольны."],["b","Das freut mich. Bis morgen!","Я рада. До завтра!"],["a","Bis morgen! Schönen Feierabend!","До завтра! Хорошего вечера!"]]},
+g:`<h3>Прошедшее время (Perfekt) — первое знакомство</h3><p>В разговоре прошлое строят так: <b>haben</b> (или <b>sein</b>) + форма с <b>ge-</b> в конце.</p><table><tr><td>kochen</td><td>Ich <b>habe</b> Suppe <b>gekocht</b>.</td></tr><tr><td>schneiden</td><td>Ich <b>habe</b> Zwiebeln <b>geschnitten</b>.</td></tr><tr><td>waschen</td><td>Ich <b>habe</b> die Hände <b>gewaschen</b>.</td></tr><tr><td>kommen</td><td>Ich <b>bin</b> pünktlich <b>gekommen</b>.</td></tr></table><p>После теста повторяйте по одному уроку в день в режиме «В дороге» — слова закрепятся за 2–3 недели.</p>`,
+tip:"Итоговый тест собирает вопросы из всех 10 дней. 12 правильных ответов из 15 — отличный результат!"}
+];
+const NUM=[["eins","айнс","1"],["zwei","цвай","2"],["drei","драй","3"],["vier","фир","4"],["fünf","фюнф","5"],["sechs","зэкс","6"],["sieben","зи́бэн","7"],["acht","ахт","8"],["neun","нойн","9"],["zehn","цэн","10"],["elf","эльф","11"],["zwölf","цвёльф","12"],["zwanzig","цва́нцихь","20"],["einundzwanzig","а́йнунтцванцихь","21"],["dreißig","дра́йсихь","30"],["fünfzig","фю́нфцихь","50"],["achtzig","а́хтцихь","80"],["hundert","ху́ндэрт","100"]];
+const DAYS=[["Montag","мо́нтак","понедельник"],["Dienstag","ди́нстак","вторник"],["Mittwoch","ми́твох","среда"],["Donnerstag","до́ннэрстак","четверг"],["Freitag","фра́йтак","пятница"],["Samstag","за́мстак","суббота"],["Sonntag","зо́нтак","воскресенье"]];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>';
+const PAUSE='<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+const PREV='<svg viewBox="0 0 24 24"><path d="M6 5h3v14H6zM20 5v14L9 12z"/></svg>';
+const NEXT='<svg viewBox="0 0 24 24"><path d="M15 5h3v14h-3zM4 5v14l11-7z"/></svg>';
+
+let S={done:{},slow:false,tr:true,ru:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem("tafel-de-v1")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("tafel-de-v1",JSON.stringify(S))}catch(e){}};
+
+/* ---------- голос ---------- */
+const TTS="speechSynthesis" in window;
+let deV=null,deV2=null,ruV=null;
+function loadV(){if(!TTS)return;const v=speechSynthesis.getVoices();const de=v.filter(x=>/^de[-_]/i.test(x.lang)||x.lang==="de");
+deV=de.find(x=>/DE/i.test(x.lang)&&/Anna|Google|Helena|Katja|Petra|Marlene/i.test(x.name))||de.find(x=>/DE/i.test(x.lang))||de[0]||null;
+deV2=de.find(x=>x!==deV&&/Markus|Yannick|Conrad|Stefan|Viktor|Hans|male/i.test(x.name))||de.find(x=>x!==deV)||null;
+ruV=v.find(x=>/^ru/i.test(x.lang))||null;vnote()}
+if(TTS){loadV();speechSynthesis.onvoiceschanged=loadV}
+function vnote(){const n=$("#vnote");if(!TTS){n.hidden=false;n.innerHTML="<b>Этот браузер не умеет озвучивать текст.</b> Откройте ссылку в Safari (iPhone) или Chrome (Android).";return}
+const v=speechSynthesis.getVoices();if(v.length&&!deV){n.hidden=false;n.innerHTML="<b>Немецкий голос не найден.</b> iPhone: Настройки → Универсальный доступ → Устный контент → Голоса → Немецкий (загрузить). Android: Настройки → Язык и ввод → Синтез речи → Google → установить «Deutsch»."}else n.hidden=true}
+const speakable=t=>t.replace(/\s*\/\s*/g,", ").replace(/MHD/g,"M H D");
+const rate=()=>S.slow?0.68:0.9;
+function say(text,lang,r,voice,pitch){return new Promise(res=>{if(!TTS){res();return}
+const u=new SpeechSynthesisUtterance(lang==="ru"?text:speakable(text));u.lang=lang==="ru"?"ru-RU":"de-DE";
+const vv=voice||(lang==="ru"?ruV:deV);if(vv)u.voice=vv;u.rate=r||rate();u.pitch=pitch||1;
+let done=false;const t=setTimeout(fin,2500+text.length*130/(r||1));function fin(){if(done)return;done=true;clearTimeout(t);res()}
+u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)})}
+let tok=0;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function stopAll(){tok++;if(TTS)speechSynthesis.cancel();cm.playing=false;updP()}
+function play(text,r,voice,pitch){stopAll();return say(text,"de",r,voice,pitch)}
+async function drill(text){stopAll();const my=tok;await say(text,"de",0.9);if(my!==tok)return;await wait(1800);if(my!==tok)return;await say(text,"de",0.65);if(my!==tok)return;await wait(2200);if(my!==tok)return;await say(text,"de",0.9)}
+
+/* ---------- главная ---------- */
+function home(){
+const n=Object.keys(S.done).length;$("#pb").style.width=(n*10)+"%";
+const nxt=D.findIndex((d,i)=>!S.done[i]);$("#cont").textContent=nxt<0?"Курс пройден — повторить":(n?"Продолжить: День ":"Начать: День ")+((nxt<0?0:nxt)+1);
+$("#cont").onclick=()=>{location.hash="day-"+((nxt<0?0:nxt)+1)};
+$("#days").innerHTML=D.map((d,i)=>`<button class="day${S.done[i]?" done":""}" data-d="${i}"><b>${S.done[i]?"✓":i+1}</b><div><span>${esc(d.t)}</span><small>${esc(d.de)} · ${d.final?"тест":"15–20 мин"}${S.done[i]?" · пройден":""}</small></div></button>`).join("");
+$("#setts").innerHTML=`<button class="tog" id="tSlow" aria-pressed="${S.slow}">Медленная речь</button><button class="tog" id="tTr" aria-pressed="${S.tr}">Показывать транскрипцию</button>`;
+$("#tSlow").onclick=e=>{S.slow=!S.slow;save();e.currentTarget.setAttribute("aria-pressed",S.slow)};
+$("#tTr").onclick=e=>{S.tr=!S.tr;save();e.currentTarget.setAttribute("aria-pressed",S.tr);document.body.classList.toggle("noTr",!S.tr)};
+}
+$("#days").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(b)location.hash="day-"+(+b.dataset.d+1)});
+
+/* ---------- урок ---------- */
+function artCls(de,flag){if(flag==="p")return"art-pl";const m=/^(der|die|das)\s/.exec(de);return m&&!de.includes("/")?"art-"+m[1]:(m?"art-"+m[1]:"")}
+let cur=0,items=[];
+function lesson(i){
+cur=i;const d=D[i];$("#ltop").textContent="День "+(i+1)+" из 10";
+items=[...d.w.map(w=>({e:w[0],de:w[1],ru:w[3],k:"Слово"})),...d.p.map(p=>({e:"💬",de:p[0],ru:p[2],k:"Фраза"})),...d.d.l.map(l=>({e:l[0]==="a"?"🧑‍🍳":"🙋‍♀️",de:l[1],ru:l[2],k:"Диалог",sp:l[0]}))];
+const extra=d.extra==="num"?`<h3 style="margin-top:18px">Числа — нажмите и послушайте</h3><div class="chips">${NUM.map((n,k)=>`<button class="chip" data-x="n${k}"><b>${n[2]}</b> ${esc(n[0])}<small class="tr">[${esc(n[1])}]</small></button>`).join("")}</div>`
+:d.extra==="days"?`<h3 style="margin-top:18px">Дни недели</h3><div class="chips">${DAYS.map((n,k)=>`<button class="chip" data-x="d${k}"><b>${esc(n[0])}</b><small class="tr">[${esc(n[1])}]</small><small>${esc(n[2])}</small></button>`).join("")}</div>`:"";
+$("#lbody").innerHTML=`
+<header class="band lhead"><div class="wrap"><div class="pic" aria-hidden="true">${d.pic}</div><h1>${esc(d.t)}</h1><p>${esc(d.de)} · День ${i+1}</p></div></header>
+<section class="band sec" id="s-w"><div class="wrap"><h2>1. Слова</h2><p class="lead">Нажмите на карточку — услышите слово. Повторите вслух 2–3 раза.</p>
+<div class="legend"><span class="art-der">der</span><span class="art-die">die</span><span class="art-das">das</span><span class="art-pl">die (мн. ч.)</span></div>
+<div class="words">${d.w.map((w,k)=>`<button class="w" data-x="w${k}"><span class="e" aria-hidden="true">${w[0]}</span><span><span class="de ${artCls(w[1],w[4])}">${esc(w[1])}</span><span class="tr">[${esc(w[2])}]</span><span class="ru">${esc(w[3])}</span></span><span class="pl" aria-hidden="true">${PLAY}</span></button>`).join("")}</div>${extra}</div></section>
+<section class="band sec" id="s-p"><div class="wrap"><h2>2. Фразы</h2><p class="lead">Кнопка «×3» — фраза звучит обычно, затем медленно, затем снова. В паузах повторяйте.</p>
+${d.p.map((p,k)=>`<div class="ph"><div><span class="de">${esc(p[0])}</span><span class="tr">[${esc(p[1])}]</span><span class="ru">${esc(p[2])}</span></div><div class="btns"><button class="pl" data-x="p${k}" aria-label="Слушать">${PLAY}</button><button class="pl s" data-x="r${k}" aria-label="Тренировать три раза" style="font-weight:900;font-size:14px">×3</button></div></div>`).join("")}</div></section>
+<section class="band sec${S.ru?"":" hideRu"}" id="s-d"><div class="wrap"><h2>3. Диалог</h2><p class="lead">${esc(d.d.a)} и вы. Слушайте весь диалог или нажимайте на реплики по одной.</p>
+<div class="next" style="margin-bottom:10px"><button class="big" id="dPlay">${PLAY.replace("<svg",'<svg width="18" height="18" fill="currentColor"')} Слушать диалог</button><button class="tog" id="dRu" aria-pressed="${!S.ru}">Скрыть перевод</button></div>
+<div class="dl">${d.d.l.map((l,k)=>`<button class="bub ${l[0]}" data-x="l${k}"><span class="who">${l[0]==="a"?esc(d.d.a.split(",")[0].split(" (")[0]):"Вы"}</span><span class="de">${esc(l[1])}</span><span class="ru">${esc(l[2])}</span></button>`).join("")}</div></div></section>
+<section class="band sec" id="s-g"><div class="wrap"><h2>4. Правило дня</h2><div class="gram">${d.g}</div><div class="tip"><span style="font-size:28px" aria-hidden="true">💡</span><div><b>Совет</b><br>${esc(d.tip)}</div></div></div></section>
+<section class="band sec" id="s-q"><div class="wrap"><h2>5. ${d.final?"Итоговый тест":"Тест"}</h2><p class="lead">${d.final?"15 вопросов из всех уроков.":"8 вопросов. 6 правильных — урок засчитан."}</p><div class="quiz" id="quiz"></div></div></section>
+<section class="band sec" id="s-c"><div class="wrap"><h2>6. Слушать в дороге</h2><p class="lead">Для наушников: немецкий → перевод → медленно → пауза, чтобы повторить. ${ruV?"":"(Русский голос не найден — перевод будет только на экране.)"}</p>
+<div class="player"><div class="ph2" id="cK"></div><div class="now"><span class="e" id="cE" aria-hidden="true">🎧</span><span class="de" id="cDe">Нажмите «играть»</span><span class="ru" id="cRu">${items.length} фраз и слов урока</span></div>
+<div class="ctr"><button id="cPrev" aria-label="Назад">${PREV}</button><button class="main" id="cPlay" aria-label="Играть">${PLAY}</button><button id="cNext" aria-label="Дальше">${NEXT}</button></div><div class="cnt" id="cCnt">1 / ${items.length}</div></div></div></section>
+<section class="band"><div class="wrap next">${i>0?`<button class="tog" data-nav="${i-1}">← День ${i}</button>`:"<span></span>"}${i<9?`<button class="big" data-nav="${i+1}">День ${i+2} →</button>`:`<button class="big" data-nav="home">К списку уроков</button>`}</div></div></section>`;
+cm.pos=0;cm.playing=false;updP();
+quizStart();
+$("#dPlay").onclick=playDialog;
+$("#dRu").onclick=e=>{S.ru=!S.ru;save();e.currentTarget.setAttribute("aria-pressed",!S.ru);$("#s-d").classList.toggle("hideRu",!S.ru)};
+$("#cPlay").onclick=()=>{cm.playing?stopAll():runC()};
+$("#cPrev").onclick=()=>{const p=cm.playing;stopAll();cm.pos=Math.max(0,cm.pos-1);showC();if(p)runC()};
+$("#cNext").onclick=()=>{const p=cm.playing;stopAll();cm.pos=Math.min(items.length-1,cm.pos+1);showC();if(p)runC()};
+window.scrollTo(0,0);
+}
+$("#lbody").addEventListener("click",e=>{
+const nv=e.target.closest("[data-nav]");if(nv){stopAll();location.hash=nv.dataset.nav==="home"?"":"day-"+(+nv.dataset.nav+1);if(nv.dataset.nav==="home")route();return}
+const b=e.target.closest("[data-x]");if(!b)return;const x=b.dataset.x,k=+x.slice(1),d=D[cur];
+if(x[0]==="w")play(d.w[k][1]);else if(x[0]==="p")play(d.p[k][0]);else if(x[0]==="r")drill(d.p[k][0]);
+else if(x[0]==="n")play(NUM[k][0]);else if(x[0]==="d")play(DAYS[k][0]);
+else if(x[0]==="l"){const l=d.d.l[k];play(l[1],null,l[0]==="a"?(deV2||deV):deV,l[0]==="a"&&!deV2?1.15:1)}});
+async function playDialog(){stopAll();const my=tok;const L=D[cur].d.l,bs=document.querySelectorAll(".bub");
+for(let k=0;k<L.length;k++){if(my!==tok)break;bs.forEach(b=>b.classList.remove("on"));bs[k].classList.add("on");
+await say(L[k][1],"de",rate(),L[k][0]==="a"?(deV2||deV):deV,L[k][0]==="a"&&!deV2?1.15:1);if(my!==tok)break;await wait(600)}
+bs.forEach(b=>b.classList.remove("on"))}
+
+/* ---------- режим «в дороге» ---------- */
+const cm={pos:0,playing:false};
+function showC(){const it=items[cm.pos];if(!it||!$("#cDe"))return;$("#cE").textContent=it.e;$("#cDe").textContent=it.de;$("#cRu").textContent=it.ru;$("#cK").textContent=it.k;$("#cCnt").textContent=(cm.pos+1)+" / "+items.length}
+function updP(){const b=$("#cPlay");if(b){b.innerHTML=cm.playing?PAUSE:PLAY;b.setAttribute("aria-label",cm.playing?"Пауза":"Играть")}}
+async function runC(){stopAll();const my=tok;cm.playing=true;updP();
+while(cm.pos<items.length){if(my!==tok)return;const it=items[cm.pos];showC();
+await say(it.de,"de",0.9,it.sp==="a"?(deV2||deV):deV);if(my!==tok)return;await wait(700);
+if(ruV){await say(it.ru,"ru",1);if(my!==tok)return;await wait(500)}
+await say(it.de,"de",0.65);if(my!==tok)return;await wait(2600);if(my!==tok)return;
+if(cm.pos<items.length-1)cm.pos++;else break}
+cm.playing=false;updP();$("#cK").textContent="Урок прослушан. Можно начать снова.";cm.pos=0}
+
+/* ---------- тест ---------- */
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let Q=[],qi=0,score=0;
+function makeQ(pool,n){
+const nouns=pool.filter(w=>/^(der|die|das)\s/.test(w.de)&&!w.de.includes("/")&&w.f!=="p");
+const out=[];const types=shuf(["listen","listen","listen","ru","ru","ru","art","art"]);
+const used=new Set();
+for(let k=0;out.length<n&&k<n*6;k++){const t=types[k%types.length];
+if(t==="art"&&nouns.length){const w=nouns[Math.floor(Math.random()*nouns.length)];if(used.has("a"+w.de))continue;used.add("a"+w.de);
+out.push({t,ask:"Какой артикль? "+w.de.replace(/^(der|die|das)\s/,"")+" — «"+w.ru+"»",say:null,opts:["der","die","das"],ok:w.de.split(" ")[0]});continue}
+const w=pool[Math.floor(Math.random()*pool.length)];if(used.has(t+w.de))continue;used.add(t+w.de);
+const others=shuf(pool.filter(o=>o.de!==w.de&&o.ru!==w.ru)).slice(0,3);
+if(t==="listen")out.push({t,ask:"Послушайте и выберите перевод",say:w.de,opts:shuf([w.ru,...others.map(o=>o.ru)]),ok:w.ru});
+else out.push({t:"ru",ask:"Как сказать по-немецки: «"+w.ru+"»?",say:null,opts:shuf([w.de,...others.map(o=>o.de)]),ok:w.de,after:w.de})}
+return out}
+function poolOf(d){return[...d.w.map(w=>({de:w[1],ru:w[3],f:w[4]})),...d.p.map(p=>({de:p[0],ru:p[2]}))]}
+function quizStart(){const d=D[cur];
+Q=d.final?makeQ(D.flatMap(poolOf),15):makeQ(poolOf(d),8);qi=0;score=0;renderQ()}
+function renderQ(){const box=$("#quiz");if(!box)return;
+if(qi>=Q.length){const need=D[cur].final?12:6,pass=score>=Math.min(need,Q.length-2);
+if(pass){S.done[cur]=1;save()}
+box.innerHTML=`<div class="res">${score} из ${Q.length} правильно</div><p>${pass?"Отлично, урок засчитан! "+(cur<9?"Завтра — день "+(cur+2)+".":""):"Почти! Повторите слова и фразы и попробуйте ещё раз."}</p>${pass&&D[cur].final?`<div class="cert"><b>Herzlichen Glückwunsch!</b>[хэ́рцлихен глю́кфунш] — Поздравляем! Курс из 10 дней пройден.</div>`:""}<div class="next" style="margin-top:12px"><button class="big" id="qAgain">Пройти ещё раз</button></div>`;
+$("#qAgain").onclick=quizStart;return}
+const q=Q[qi];
+box.innerHTML=`<div class="qn">Вопрос ${qi+1} из ${Q.length}</div><div class="qq">${esc(q.ask)}</div>${q.say?`<button class="big" id="qSay" style="margin-bottom:12px">${PLAY.replace("<svg",'<svg width="18" height="18" fill="currentColor"')} Слушать ещё раз</button>`:""}<div class="opts">${q.opts.map((o,k)=>`<button class="opt ${q.t==="art"?artCls(o+" x"):""}" data-o="${k}">${esc(o)}</button>`).join("")}</div><div id="qFb"></div>`;
+if(q.say){$("#qSay").onclick=()=>play(q.say);play(q.say)}
+box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(box.dataset.lock==="1")return;box.dataset.lock="1";
+const o=q.opts[+b.dataset.o],good=o===q.ok;if(good)score++;
+box.querySelectorAll(".opt").forEach(x=>{if(q.opts[+x.dataset.o]===q.ok)x.classList.add("ok")});if(!good)b.classList.add("bad");
+if(q.after)play(q.after);else if(q.t==="art")play(q.ok);
+$("#qFb").innerHTML=`<p style="font-weight:800;color:${good?"var(--ok)":"var(--bad)"}">${good?"Richtig! — Правильно!":"Правильный ответ: "+esc(q.ok)}</p><button class="big" id="qNext">Дальше →</button>`;
+$("#qNext").onclick=()=>{box.dataset.lock="0";qi++;renderQ();box.scrollIntoView({block:"nearest"})}})}
+
+/* ---------- навигация ---------- */
+document.querySelector(".nav").addEventListener("click",e=>{const a=e.target.closest("[data-go]");if(!a)return;e.preventDefault();document.getElementById(a.dataset.go).scrollIntoView({behavior:"smooth"})});
+$("#back").onclick=()=>{stopAll();location.hash="";route()};
+function route(){const m=/^#day-(\d+)$/.exec(location.hash);
+if(m&&+m[1]>=1&&+m[1]<=10){$("#home").hidden=true;$("#lesson").hidden=false;lesson(+m[1]-1)}
+else{stopAll();$("#lesson").hidden=true;$("#home").hidden=false;home();window.scrollTo(0,0)}}
+window.addEventListener("hashchange",route);
+document.body.classList.toggle("noTr",!S.tr);
+route();vnote();
+}
+</script>
+</body>
+</html>
