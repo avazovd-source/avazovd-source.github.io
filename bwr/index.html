@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BwR-Trainer Fachabitur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, präzise, wie ein gutes Lehrbuch mit Taschenrechner
+   IDEA: ein Kennzahlen-Labor – GuV-Treppe, Du-Pont-Schema, Gewinnschwelle zum Anfassen
+   PICTURE: die GuV-Treppe als Wasserfall, live beim Tippen
+   COLOUR and TYPE: Power-BI-Palette (Teal, Blau, Orange, Gelb, Lila), Rot nur für Verluste; Hanken Grotesk
+   LAYOUT: dunkles Kopfband mit Tabs, darunter Karten in einer Spalte, Eingaben links, Ergebnis rechts */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141b1f);--ink:light-dark(#22303a,#e8eef1);--mut:light-dark(#5b6a72,#9eafb7);--line:light-dark(#dde4e7,#2b383f);--card:light-dark(#f3f6f7,#1c252a);--fld:light-dark(#ffffff,#121a1e);--teal:#01B8AA;--blue:#3599B8;--or:#FE9666;--ye:#F2C80F;--li:#A66999;--gr:#2E9E44;--red:#FF0000;--hd:#374649}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--hd);color:#fff;padding:clamp(22px,4vw,44px) max(5vw,16px) 0}
+header h1{font-size:clamp(32px,6vw,50px);line-height:1.05;margin:0;font-weight:300;text-wrap:balance}
+header p{margin:8px 0 0;color:#cfe0e4;max-width:62ch}
+nav{display:flex;gap:6px;margin-top:22px;overflow-x:auto}
+nav button{flex:none;font:600 16px "Hanken Grotesk",sans-serif;color:#fff;background:transparent;border:0;border-bottom:4px solid transparent;padding:12px 14px;min-height:44px;cursor:pointer}
+nav button[aria-selected=true]{border-color:var(--ye)}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px) 60px}
+section[hidden]{display:none}
+h2{font-size:clamp(24px,3.4vw,32px);line-height:1.1;margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 22px;max-width:70ch}
+.card{background:var(--card);border-radius:14px;padding:clamp(16px,2.4vw,28px);margin-bottom:22px}
+.card h3{margin:0 0 4px;font-size:21px;line-height:1.2}
+.card .sub{color:var(--mut);margin:0 0 16px;font-size:15px}
+.calc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,36px)}
+@media(max-width:820px){.calc{grid-template-columns:minmax(0,1fr)}}
+.inp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;align-content:start}
+@media(max-width:420px){.inp{grid-template-columns:minmax(0,1fr)}}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+input,select{font:16px "Hanken Grotesk",sans-serif;color:var(--ink);background:var(--fld);border:1.5px solid var(--line);border-radius:9px;padding:10px 11px;min-height:44px;width:100%}
+input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--bg);border-radius:10px;padding:10px 12px;border-top:4px solid var(--c,var(--teal))}
+.kpi .n{font-size:13px;color:var(--mut)}
+.kpi .v{font-size:clamp(20px,3vw,26px);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .m{font-size:14px;color:var(--mut);white-space:nowrap}
+.big{font-size:clamp(30px,6vw,46px);font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+.neg{color:var(--red)!important}
+.wf{display:grid;gap:5px}
+.wr{display:grid;grid-template-columns:9.5em minmax(0,1fr) 7.5em;gap:8px;align-items:center;font-size:14px}
+.wr .t{position:relative;height:20px;background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:4px}
+.wr .b{position:absolute;top:0;bottom:0;border-radius:4px}
+.wr .x{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wr.sum{font-weight:700}
+@media(max-width:520px){.wr{grid-template-columns:7em minmax(0,1fr) 6.2em;font-size:13px}}
+.fo{font-size:14px;color:var(--mut);margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.dupont{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 14px;font-size:18px}
+.dupont span.box{background:var(--bg);border-radius:10px;padding:8px 12px;border-left:5px solid var(--c);font-weight:700;white-space:nowrap}
+.note{background:var(--bg);border-left:5px solid var(--c,var(--blue));border-radius:8px;padding:10px 12px;margin-top:10px;font-size:15px}
+.fig{position:relative;min-height:270px;margin-top:8px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tl{display:grid;gap:4px;margin-top:10px}
+.k{font:inherit;color:inherit;background:color-mix(in srgb,var(--teal) 16%,transparent);border:0;border-bottom:2px dotted var(--teal);border-radius:4px 4px 0 0;padding:0 3px;cursor:pointer;line-height:inherit}
+header .k{background:rgba(255,255,255,.14);border-color:var(--ye)}
+.k:hover{background:color-mix(in srgb,var(--teal) 32%,transparent)}
+.btn{font:600 16px "Hanken Grotesk",sans-serif;min-height:44px;padding:10px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}
+.bar label{flex:1 1 220px}
+.score{font-weight:700;font-size:18px;white-space:nowrap;padding-bottom:10px}
+.task .top{font-size:14px;color:var(--teal);font-weight:700;margin-bottom:6px}
+.task .q{font-size:17px;margin:0 0 16px;max-width:70ch}
+.ans{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.ans input{flex:0 1 220px}.ans select{flex:1 1 220px}
+.ans .u{color:var(--mut);white-space:nowrap}
+.fb{margin-top:12px}
+.fb .ok,.fb .no,.fb .sol,.fb .hint{border-radius:10px;padding:12px 14px;margin-top:8px;background:var(--bg);border-left:6px solid var(--c)}
+.fb .ok{--c:var(--gr)}.fb .no{--c:var(--red)}.fb .sol{--c:var(--blue)}.fb .hint{--c:var(--ye)}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.gi{background:var(--card);border-radius:12px;padding:14px 16px;border-top:4px solid var(--c,var(--teal))}
+.gi b{font-size:20px}.gi .l{font-weight:600;margin:2px 0 6px}.gi p{margin:4px 0;font-size:15px}
+.gi .f{color:var(--mut)}
+#pop{position:fixed;inset:0;background:rgba(10,18,22,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9;padding:12px}
+#pop[hidden]{display:none}
+.sheet{background:var(--bg);color:var(--ink);border-radius:16px;max-width:560px;width:100%;padding:20px 22px 22px;border-top:6px solid var(--teal);box-shadow:0 10px 40px rgba(0,0,0,.3);max-height:80vh;overflow:auto;position:relative}
+@media(min-width:700px){#pop{align-items:center}}
+.sheet h3{margin:0;font-size:30px;line-height:1.1;padding-right:44px}
+.sheet .l{font-weight:600;margin:6px 0 10px}
+.sheet .fx{background:var(--card);border-radius:8px;padding:8px 10px;margin:10px 0}
+#px{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink);font-size:24px;cursor:pointer}
+.small{font-size:13px;color:var(--mut)}
+@media(prefers-reduced-motion:no-preference){.wr .b{transition:left .35s,width .35s}}
+</style>
+</head>
+<body>
+<header>
+  <h1>BwR-Trainer · Fachabitur</h1>
+  <p>Betriebswirtschaftslehre mit Rechnungswesen, FOS Bayern. Tippe auf jede markierte Abkürzung – zum Beispiel EBIT oder ROI – und du siehst sofort, was sie bedeutet.</p>
+  <nav role="tablist">
+    <button role="tab" data-t="labor">Kennzahlen-Labor</button>
+    <button role="tab" data-t="uebungen">Übungen</button>
+    <button role="tab" data-t="glossar">Glossar</button>
+  </nav>
+</header>
+<main>
+  <section id="labor">
+    <h2>Kennzahlen-Labor</h2>
+    <p class="lead">Zahlen ändern, Ergebnis live sehen. So verstehst du, warum aus Umsatz erst EBITDA, dann EBIT, dann EBT und am Ende der JÜ wird.</p>
+    <div id="calcs"></div>
+  </section>
+  <section id="uebungen" hidden>
+    <h2>Übungen mit Zufallszahlen</h2>
+    <p class="lead">Jede Aufgabe kommt mit neuen Zahlen. Komma oder Punkt als Dezimalzeichen – beides geht. Ergebnisse auf zwei Nachkommastellen runden.</p>
+    <div class="bar">
+      <label>Thema<select id="topic"></select></label>
+      <div class="score" id="score"></div>
+      <button class="btn" id="reset" type="button">Zähler zurücksetzen</button>
+    </div>
+    <div class="card task" id="task"></div>
+  </section>
+  <section id="glossar" hidden>
+    <h2>Glossar</h2>
+    <p class="lead">Alle Abkürzungen auf einen Blick – Kennzahlen, Kostenrechnung, Investition und die Kontenkürzel des IKR.</p>
+    <label style="max-width:420px;margin-bottom:16px">Suchen<input id="q" type="search" placeholder="z. B. Marge, AfA, Rückstellung"></label>
+    <div class="gl" id="gl"></div>
+  </section>
+</main>
+<div id="pop" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ph"><button id="px" type="button" aria-label="Schließen">×</button><div id="pb"></div></div></div>
+<script>
+{
+const G={
+EBITDA:{l:'Earnings before Interest, Taxes, Depreciation and Amortization',d:'Ergebnis vor Zinsen, Steuern und Abschreibungen.',f:'EBITDA = EBIT + Abschreibungen = Umsatzerlöse − Material − Personal − sonstige betriebliche Aufwendungen',e:'Zeigt die operative Ertragskraft, bevor Finanzierung, Steuern und Abschreibungspolitik das Bild verändern.',c:'teal'},
+EBIT:{l:'Earnings before Interest and Taxes',d:'Ergebnis vor Zinsen und Steuern – das operative Ergebnis.',f:'EBIT = EBT + Zinsaufwand − Zinserträge = EBITDA − Abschreibungen',e:'Misst, was das Kerngeschäft verdient, egal ob mit Eigen- oder Fremdkapital finanziert.',c:'teal'},
+EBT:{l:'Earnings before Taxes',d:'Ergebnis vor Steuern.',f:'EBT = JÜ + Steuern vom Einkommen und Ertrag = EBIT − Zinsaufwand',c:'teal'},
+'JÜ':{l:'Jahresüberschuss',d:'Gewinn nach Steuern laut GuV. Ist er negativ, heißt er Jahresfehlbetrag.',f:'JÜ = EBT − Steuern vom Einkommen und Ertrag',c:'gr'},
+GuV:{l:'Gewinn- und Verlustrechnung',d:'Stellt alle Aufwendungen und Erträge eines Geschäftsjahres gegenüber; Teil des Jahresabschlusses nach HGB.',f:'Erträge − Aufwendungen = Jahresergebnis',c:'blue'},
+HGB:{l:'Handelsgesetzbuch',d:'Gesetz mit den Vorschriften zu Buchführung, Bilanz und GuV für Kaufleute.',c:'blue'},
+ROI:{l:'Return on Investment',d:'Rendite des Gesamtkapitals nach dem Du-Pont-Schema.',f:'ROI = UR × KU = (Gewinn ÷ Umsatzerlöse) × (Umsatzerlöse ÷ GK) × 100',e:'Zerlegt die Rendite in zwei Hebel: Wie viel bleibt pro Euro Umsatz (UR) und wie oft wird das Kapital umgeschlagen (KU).',c:'li'},
+EK:{l:'Eigenkapital',d:'Kapital der Eigentümer; Passivseite der Bilanz.',f:'EK = Vermögen − Schulden',c:'blue'},
+FK:{l:'Fremdkapital',d:'Kapital der Gläubiger: Darlehen, Verbindlichkeiten, Rückstellungen.',c:'blue'},
+GK:{l:'Gesamtkapital',d:'Summe aus EK und FK = Bilanzsumme.',f:'GK = EK + FK',c:'blue'},
+EKR:{l:'Eigenkapitalrentabilität',d:'Wie stark sich das Eigenkapital verzinst.',f:'EKR = JÜ ÷ EK × 100',c:'li'},
+GKR:{l:'Gesamtkapitalrentabilität',d:'Verzinsung des gesamten eingesetzten Kapitals.',f:'GKR = (JÜ + FK-Zinsen) ÷ GK × 100',e:'Die FK-Zinsen kommen dazu, weil sie die Verzinsung der Gläubiger sind.',c:'li'},
+UR:{l:'Umsatzrentabilität (Umsatzrendite)',d:'Gewinnanteil am Umsatz.',f:'UR = Gewinn ÷ Umsatzerlöse × 100',e:'Mit dem JÜ gerechnet: Nettoumsatzrendite bzw. Nettomarge (NM).',c:'li'},
+NM:{l:'Nettomarge (Nettoumsatzrendite)',d:'Wie viel Cent Gewinn nach Steuern von jedem Euro Umsatz bleiben.',f:'NM = JÜ ÷ Umsatzerlöse × 100',c:'li'},
+KU:{l:'Kapitalumschlag',d:'Wie oft sich das Kapital in einem Jahr über den Umsatz umschlägt.',f:'KU = Umsatzerlöse ÷ GK',c:'li'},
+DB:{l:'Deckungsbeitrag (gesamt)',d:'Teil des Umsatzes, der nach Abzug der variablen Kosten die Fixkosten deckt und Gewinn bringt.',f:'DB = Umsatzerlöse − Kv = db × x',c:'or'},
+db:{l:'Stückdeckungsbeitrag',d:'Deckungsbeitrag je verkauftem Stück.',f:'db = p − kv',c:'or'},
+BEP:{l:'Break-even-Point (Gewinnschwelle)',d:'Absatzmenge, bei der Erlöse = Kosten, also Gewinn = 0.',f:'BEP = Kf ÷ db',c:'or'},
+kv:{l:'variable Stückkosten',d:'Kosten je Stück, die mit der Menge steigen (z. B. Fertigungsmaterial).',c:'or'},
+Kv:{l:'variable Gesamtkosten',f:'Kv = kv × x',d:'Alle variablen Kosten zusammen.',c:'or'},
+Kf:{l:'Fixkosten',d:'Kosten, die unabhängig von der Menge anfallen (Miete, Gehälter, Abschreibungen).',c:'or'},
+PUG:{l:'Preisuntergrenze',d:'Kurzfristig: kv (Fixkosten fallen ohnehin an). Langfristig: kv + Kf ÷ x (Vollkosten je Stück).',c:'or'},
+AfA:{l:'Absetzung für Abnutzung',d:'Abschreibung: Wertminderung eines Anlageguts über die Nutzungsdauer.',f:'linear: AfA = AK ÷ ND, mit Restwert: (AK − RW) ÷ ND; im Anschaffungsjahr monatsgenau',c:'ye'},
+AK:{l:'Anschaffungskosten',d:'Kaufpreis netto + Anschaffungsnebenkosten − Anschaffungspreisminderungen (z. B. Skonto).',c:'ye'},
+ND:{l:'Nutzungsdauer',d:'Anzahl der Jahre, über die ein Anlagegut genutzt und abgeschrieben wird.',c:'ye'},
+RW:{l:'Restwert',d:'Erwarteter Verkaufserlös am Ende der Nutzungsdauer.',c:'ye'},
+AZ:{l:'Amortisationszeit',d:'Zeit, bis das eingesetzte Kapital über die Rückflüsse wieder hereingekommen ist.',f:'AZ = (AK − RW) ÷ Ø Rückfluss; Rückfluss = Ø Gewinn + AfA',e:'Je kürzer, desto geringer das Risiko. Ist AZ größer als ND, lohnt sich die Investition nicht.',c:'ye'},
+KW:{l:'Kapitalwert',d:'Barwert aller Rückflüsse minus Anschaffungsauszahlung (Zusatzstoff, dynamische Methode).',f:'KW = −AK + Σ Rt ÷ (1 + i)^t + RW ÷ (1 + i)^ND',e:'KW > 0: Die Investition verzinst sich besser als der Kalkulationszinssatz i.',c:'ye'},
+CF:{l:'Cashflow',d:'Zahlungsüberschuss aus der laufenden Tätigkeit.',f:'vereinfacht: CF = JÜ + Abschreibungen + Zuführung zu Rückstellungen',c:'gr'},
+xopt:{l:'optimale Bestellmenge (Andler-Formel)',d:'Menge, bei der Bestell- und Lagerhaltungskosten zusammen am niedrigsten sind.',f:'xopt = √(2 × Jahresbedarf × bestellfixe Kosten ÷ (Einstandspreis × Lagerhaltungskostensatz))',c:'blue'},
+MB:{l:'Meldebestand',d:'Bestand, bei dem nachbestellt werden muss.',f:'MB = Tagesverbrauch × Lieferzeit + Mindestbestand',c:'blue'},
+LUH:{l:'Lagerumschlagshäufigkeit',d:'Wie oft der durchschnittliche Lagerbestand pro Jahr verbraucht wird.',f:'LUH = Materialeinsatz ÷ Ø Lagerbestand',c:'blue'},
+LD:{l:'durchschnittliche Lagerdauer',d:'Wie viele Tage ein Material im Schnitt im Lager liegt.',f:'LD = 360 ÷ LUH',c:'blue'},
+FOS:{l:'Fachoberschule',d:'Führt in Bayern zur Fachhochschulreife (Fachabitur) nach der 12. Klasse.',c:'blue'},
+BwR:{l:'Betriebswirtschaftslehre mit Rechnungswesen',d:'Prüfungsfach im Zweig Wirtschaft und Verwaltung der FOS.',c:'blue'},
+IKR:{l:'Industriekontenrahmen',d:'Einheitliche Kontennummern für Industriebetriebe; in Bayern mit Kurzbezeichnungen wie MA, VE, BK.',c:'blue'},
+USt:{l:'Umsatzsteuer',d:'19 % (regulär) bzw. 7 % (ermäßigt) auf Lieferungen und Leistungen.',c:'blue'},
+MA:{l:'0700 MA – Technische Anlagen und Maschinen',d:'Aktivkonto, Anlagevermögen.',c:'gr'},
+BK:{l:'2800 BK – Bank',d:'Aktivkonto, Umlaufvermögen.',c:'gr'},
+FO:{l:'2400 FO – Forderungen aus Lieferungen und Leistungen',d:'Aktivkonto: Kunden schulden uns Geld.',c:'gr'},
+ZWFO:{l:'2470 ZWFO – Zweifelhafte Forderungen',d:'Aktivkonto für Forderungen, deren Eingang unsicher ist.',c:'gr'},
+VORST:{l:'2600 VORST – Vorsteuer',d:'Aktivkonto: Umsatzsteuer auf Einkäufe, Forderung gegenüber dem Finanzamt.',c:'gr'},
+ARA:{l:'2900 ARA – Aktive Rechnungsabgrenzung',d:'Ausgabe im alten Jahr, Aufwand im neuen Jahr (z. B. Versicherung im Voraus bezahlt).',c:'gr'},
+VE:{l:'4400 VE – Verbindlichkeiten aus Lieferungen und Leistungen',d:'Passivkonto: Wir schulden Lieferanten Geld.',c:'or'},
+UST:{l:'4800 UST – Umsatzsteuer',d:'Passivkonto: Umsatzsteuer auf Verkäufe, Schuld gegenüber dem Finanzamt.',c:'or'},
+RST:{l:'3900 RST – Rückstellungen',d:'Passivkonto für ungewisse Verbindlichkeiten (Höhe oder Zeitpunkt unbekannt).',c:'or'},
+PRA:{l:'4900 PRA – Passive Rechnungsabgrenzung',d:'Einnahme im alten Jahr, Ertrag im neuen Jahr (z. B. Miete im Voraus erhalten).',c:'or'},
+UEFE:{l:'5000 UEFE – Umsatzerlöse für eigene Erzeugnisse',d:'Ertragskonto.',c:'teal'},
+AWR:{l:'6000 AWR – Aufwendungen für Rohstoffe',d:'Aufwandskonto (Rohstoffe werden aufwandsorientiert erfasst).',c:'li'},
+ABSA:{l:'6520 ABSA – Abschreibungen auf Sachanlagen',d:'Aufwandskonto.',c:'li'},
+RBK:{l:'6770 RBK – Rechts- und Beratungskosten',d:'Aufwandskonto.',c:'li'},
+VBEI:{l:'6900 VBEI – Versicherungsbeiträge',d:'Aufwandskonto.',c:'li'},
+ABFO:{l:'6950 ABFO – Abschreibungen auf Forderungen',d:'Aufwandskonto, z. B. für Einzelwertberichtigungen.',c:'li'},
+ZAW:{l:'7510 ZAW – Zinsaufwendungen',d:'Aufwandskonto.',c:'li'}
+};
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const KEYS=Object.keys(G).sort((a,b)=>b.length-a.length);
+const RX=new RegExp('(?<![\\p{L}\\d])('+KEYS.map(esc).join('|')+')(?![\\p{L}\\d])','gu');
+function wrap(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){const p=n.parentElement;if(!p||p.closest('.k,button,input,select,option,textarea,script,style,svg'))return NodeFilter.FILTER_REJECT;RX.lastIndex=0;return RX.test(n.data)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
+  const list=[];while(w.nextNode())list.push(w.currentNode);
+  for(const n of list){const fr=document.createDocumentFragment();let last=0;const t=n.data;RX.lastIndex=0;let m;
+    while((m=RX.exec(t))){fr.append(t.slice(last,m.index));const b=document.createElement('button');b.type='button';b.className='k';b.dataset.k=m[1];b.textContent=m[1];fr.append(b);last=m.index+m[0].length}
+    fr.append(t.slice(last));n.replaceWith(fr)}
+}
+const nf=(v,d=0)=>isFinite(v)?v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const eur=v=>nf(v)+' €';const pct=v=>nf(v,2)+' %';
+const cls=v=>v<0?' neg':'';
+/* Popover */
+const pop=$('#pop'),pb=$('#pb');
+function openK(k){const g=G[k];if(!g)return;pb.innerHTML=`<h3 id="ph">${k}</h3><p class="l">${g.l}</p><p>${g.d||''}</p>${g.f?`<div class="fx"><b>Formel:</b> ${g.f}</div>`:''}${g.e?`<p>${g.e}</p>`:''}`;wrapNo(pb,k);pop.hidden=false;$('#px').focus()}
+function wrapNo(root,k){wrap(root);root.querySelectorAll('h3 .k').forEach(b=>b.replaceWith(b.textContent))}
+document.addEventListener('click',e=>{const b=e.target.closest('.k');if(b){e.preventDefault();openK(b.dataset.k);return}if(e.target===pop||e.target.id==='px')pop.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.hidden=true});
+/* Speicher */
+let SV={};try{SV=JSON.parse(localStorage.getItem('bwr-v1')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('bwr-v1',JSON.stringify(SV))}catch(e){}};
+/* Rechner */
+const C=[
+{id:'guv',t:'GuV-Treppe: von den Umsatzerlösen zum JÜ',s:'EBITDA, EBIT, EBT und JÜ mit Margen – live als Wasserfall.',f:[['U','Umsatzerlöse (€)',2000000],['M','Materialaufwand (€)',800000],['P','Personalaufwand (€)',600000],['S','sonstige betriebl. Aufwendungen (€)',200000],['A','Abschreibungen, AfA (€)',100000],['Z','Zinsaufwand (€)',40000],['T','Ertragsteuersatz (%)',30]],run:guv},
+{id:'ren',t:'Rentabilität und ROI (Du-Pont-Schema)',s:'EKR, GKR, UR, KU und ROI – und ob sich mehr FK lohnt (Leverage-Effekt).',f:[['EK','Eigenkapital, EK (€)',400000],['FK','Fremdkapital, FK (€)',600000],['J','Jahresüberschuss, JÜ (€)',50000],['Z','Zinsen auf FK (€)',30000],['U','Umsatzerlöse (€)',1500000]],run:ren},
+{id:'inv',t:'Investition: Amortisation, Rentabilität, Kapitalwert',s:'Wann ist die neue Maschine bezahlt – und rechnet sie sich?',f:[['AK','Anschaffungskosten, AK (€)',120000],['G','Ø Gewinn pro Jahr (€)',10000],['N','Nutzungsdauer, ND (Jahre)',8],['RW','Restwert, RW (€)',0],['i','Kalkulationszinssatz i (%)',6]],run:inv},
+{id:'be',t:'Deckungsbeitrag und Gewinnschwelle',s:'db, DB, BEP und Preisuntergrenzen mit Kosten-Erlös-Diagramm.',f:[['p','Verkaufspreis p (€/Stück)',50],['kv','variable Stückkosten kv (€)',30],['Kf','Fixkosten Kf (€)',120000],['x','Absatzmenge x (Stück)',8000],['cap','Kapazität (Stück)',10000]],run:be},
+{id:'lag',t:'Materialwirtschaft: xopt, MB, LUH',s:'Andler-Formel, Meldebestand und Lagerkennzahlen.',f:[['J','Jahresbedarf (Stück)',12000],['B','bestellfixe Kosten (€/Bestellung)',60],['E','Einstandspreis (€/Stück)',5],['L','Lagerhaltungskostensatz (%)',20],['tv','Tagesverbrauch (Stück)',40],['lz','Lieferzeit (Tage)',6],['mb','Mindestbestand (Stück)',200]],run:lag}
+];
+$('#calcs').innerHTML=C.map(c=>`<div class="card" id="c-${c.id}"><h3>${c.t}</h3><p class="sub">${c.s}</p><div class="calc"><div class="inp">${c.f.map(([k,l,v])=>`<label>${l}<input type="number" inputmode="decimal" id="${c.id}_${k}" value="${SV[c.id+'_'+k]??v}"></label>`).join('')}</div><div id="${c.id}_r"></div></div></div>`).join('');
+const val=(c,k)=>{const x=parseFloat($('#'+c+'_'+k).value);return isFinite(x)?x:0};
+function upd(c){const o={};c.f.forEach(([k])=>o[k]=val(c.id,k));const r=$('#'+c.id+'_r');r.innerHTML=c.run(o);wrap(r);if(c.id==='be')drawBE(o)}
+C.forEach(c=>{$('#c-'+c.id).addEventListener('input',e=>{if(e.target.id){SV[e.target.id]=e.target.value;save()}upd(c)});});
+function kpi(n,v,m,col,neg){return `<div class="kpi" style="--c:var(--${col})"><div class="n">${n}</div><div class="v${neg?' neg':''}">${v}</div>${m?`<div class="m">${m}</div>`:''}</div>`}
+function guv(o){
+  const U=o.U,E1=U-o.M-o.P-o.S,E2=E1-o.A,E3=E2-o.Z,St=Math.max(0,E3)*o.T/100,J=E3-St,mg=v=>U?pct(v/U*100):'–';
+  const rows=[['Umsatzerlöse',0,U,'blue',1],['− Material',U,U-o.M,'or'],['− Personal',U-o.M,U-o.M-o.P,'or'],['− sonstige',U-o.M-o.P,E1,'or'],['= EBITDA',0,E1,'teal',1],['− AfA',E1,E2,'ye'],['= EBIT',0,E2,'teal',1],['− Zinsen',E2,E3,'li'],['= EBT',0,E3,'teal',1],['− Steuern',E3,J,'li'],['= JÜ',0,J,'gr',1]];
+  const sc=Math.max(U,1),bar=([n,a,b,c,s])=>{const lo=Math.max(0,Math.min(a,b)),hi=Math.max(0,Math.max(a,b));const col=s&&b<0?'red':c;return `<div class="wr${s?' sum':''}"><span>${n}</span><div class="t"><div class="b" style="left:${lo/sc*100}%;width:${Math.max((hi-lo)/sc*100,b<0&&s?2:0)}%;background:var(--${col})"></div></div><span class="x${s&&b<0?' neg':''}">${s?eur(b):eur(b-a)}</span></div>`};
+  return `<div class="kpis">${kpi('EBITDA',eur(E1),'EBITDA-Marge '+mg(E1),'teal',E1<0)}${kpi('EBIT',eur(E2),'EBIT-Marge '+mg(E2),'teal',E2<0)}${kpi('EBT',eur(E3),'EBT-Marge '+mg(E3),'blue',E3<0)}${kpi('JÜ',eur(J),'Nettomarge '+mg(J),'gr',J<0)}</div><div class="wf">${rows.map(bar).join('')}</div><div class="fo">EBITDA = Umsatzerlöse − Material − Personal − sonstige · EBIT = EBITDA − AfA · EBT = EBIT − Zinsen · JÜ = EBT − Steuern · Marge = Kennzahl ÷ Umsatzerlöse × 100. Steuern nur auf positives EBT.</div>`}
+function ren(o){
+  const GK=o.EK+o.FK,EKR=o.J/o.EK*100,GKR=(o.J+o.Z)/GK*100,UR=o.J/o.U*100,KU=o.U/GK,ROI=UR*KU,i=o.FK?o.Z/o.FK*100:0,pos=GKR>i;
+  return `<div class="dupont"><span class="box" style="--c:var(--li)">UR ${pct(UR)}</span>×<span class="box" style="--c:var(--blue)">KU ${nf(KU,2)}</span>=<span class="box${cls(ROI)}" style="--c:var(--teal)">ROI ${pct(ROI)}</span></div><div class="kpis">${kpi('EKR',pct(EKR),'JÜ ÷ EK','li',EKR<0)}${kpi('GKR',pct(GKR),'(JÜ + Zinsen) ÷ GK','blue',GKR<0)}${kpi('GK',eur(GK),'EK-Quote '+pct(GK?o.EK/GK*100:0),'teal')}${kpi('FK-Zinssatz',pct(i),'Zinsen ÷ FK','or')}</div><div class="note" style="--c:var(--${pos?'gr':'red'})"><b>${pos?'Positiver':'Negativer'} Leverage-Effekt:</b> Die GKR (${pct(GKR)}) liegt ${pos?'über':'unter'} dem FK-Zinssatz (${pct(i)}). ${pos?'Zusätzliches FK hebt die EKR.':'Zusätzliches FK drückt die EKR – Vorsicht mit neuen Krediten.'}</div><div class="fo">ROI = UR × KU = JÜ ÷ GK × 100. Die GKR rechnet zusätzlich die FK-Zinsen ein, deshalb ist sie größer als der ROI.</div>`}
+function inv(o){
+  const N=Math.max(1,Math.min(30,Math.round(o.N))),KE=o.AK-o.RW,AfA=KE/N,R=o.G+AfA,AZ=R>0?KE/R:Infinity,OK=(o.AK+o.RW)/2,RE=OK?o.G/OK*100:0,q=1+o.i/100;
+  let KW=-o.AK+o.RW/q**N;for(let t=1;t<=N;t++)KW+=R/q**t;
+  const mx=Math.max(R*N,KE,1),rows=[];for(let t=1;t<=N;t++){const c=R*t;rows.push(`<div class="wr"><span>Jahr ${t}</span><div class="t"><div class="b" style="left:0;width:${Math.max(0,c)/mx*100}%;background:var(--${c>=KE?'gr':'or'})"></div><div class="b" style="left:${KE/mx*100}%;width:2px;background:var(--ink)"></div></div><span class="x">${eur(c)}</span></div>`)}
+  const ok=AZ<=N;
+  return `<div class="kpis">${kpi('AZ',isFinite(AZ)?nf(AZ,2)+' Jahre':'nie','ND '+N+' Jahre','ye',!ok)}${kpi('Rückfluss/Jahr',eur(R),'Gewinn + AfA','teal',R<0)}${kpi('Rentabilität',pct(RE),'Ø Gewinn ÷ Ø Kapital','li',RE<0)}${kpi('KW',eur(KW),'bei i = '+pct(o.i),'blue',KW<0)}</div><div class="small">Kumulierte Rückflüsse; der dunkle Strich ist der Kapitaleinsatz AK − RW = ${eur(KE)}.</div><div class="tl">${rows.join('')}</div><div class="note" style="--c:var(--${ok?'gr':'red'})">${ok?`Die Investition amortisiert sich nach ${nf(AZ,2)} Jahren – innerhalb der ND.`:'Die Investition amortisiert sich nicht innerhalb der ND.'} ${KW>=0?'KW ≥ 0: lohnend beim gewählten Zinssatz.':'KW < 0: Verzinsung unter dem Kalkulationszinssatz.'}</div><div class="fo">AfA = (AK − RW) ÷ ND · Rückfluss = Ø Gewinn + AfA · AZ = (AK − RW) ÷ Rückfluss · Ø Kapital = (AK + RW) ÷ 2 · KW ist Zusatzstoff (dynamisch).</div>`}
+function be(o){
+  const db=o.p-o.kv,DB=db*o.x,Gw=DB-o.Kf,BEP=db>0?o.Kf/db:Infinity,SA=o.x&&isFinite(BEP)?(o.x-BEP)/o.x*100:NaN,lp=o.x?o.kv+o.Kf/o.x:NaN;
+  return `<div class="kpis">${kpi('db',eur(db),'p − kv','or',db<0)}${kpi('DB',eur(DB),'db × x','or',DB<0)}${kpi('BEP',isFinite(BEP)?nf(Math.ceil(BEP))+' Stück':'keiner','Kf ÷ db','teal')}${kpi('Betriebsergebnis',eur(Gw),'DB − Kf','gr',Gw<0)}</div><div class="small">Sicherheitsabstand ${isFinite(SA)?pct(SA):'–'} · Auslastung ${o.cap?pct(o.x/o.cap*100):'–'} · kurzfristige PUG = kv = ${eur(o.kv)} · langfristige PUG = ${isFinite(lp)?nf(lp,2)+' €':'–'}</div><div class="fig"><svg id="beSvg" role="img" aria-label="Kosten- und Erlösgeraden mit Gewinnschwelle"></svg></div>`}
+let BE={};const ro=new ResizeObserver(()=>drawBE(BE));
+function drawBE(o){BE=o;const s=$('#beSvg');if(!s)return;ro.disconnect();ro.observe(s);const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const db=o.p-o.kv,BEP=db>0?o.Kf/db:Infinity,xm=Math.max(o.cap,o.x,isFinite(BEP)?BEP*1.3:0,1),ym=Math.max(o.p*xm,o.Kf+o.kv*xm,1),L=W<520?40:62,Rt=14,T=14,B=30,X=v=>L+(W-L-Rt)*v/xm,Y=v=>H-B-(H-T-B)*v/ym;
+  const tk=W<520?3:5;let g='';for(let j=0;j<=tk;j++){const yv=ym*j/tk,xv=xm*j/tk;g+=`<line x1="${L}" x2="${W-Rt}" y1="${Y(yv)}" y2="${Y(yv)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${Y(yv)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">${nf(yv/1000)}k</text><text x="${X(xv)}" y="${H-10}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${nf(xv)}</text>`}
+  g+=`<line x1="${X(0)}" x2="${X(xm)}" y1="${Y(o.Kf)}" y2="${Y(o.Kf)}" stroke="#A66999" stroke-width="2" stroke-dasharray="5 4"/><line x1="${X(0)}" x2="${X(xm)}" y1="${Y(o.Kf)}" y2="${Y(o.Kf+o.kv*xm)}" stroke="#FE9666" stroke-width="3"/><line x1="${X(0)}" x2="${X(xm)}" y1="${Y(0)}" y2="${Y(o.p*xm)}" stroke="#01B8AA" stroke-width="3"/>`;
+  g+=`<line x1="${X(o.x)}" x2="${X(o.x)}" y1="${T}" y2="${H-B}" stroke="#F2C80F" stroke-width="2"/><text x="${X(o.x)+5}" y="${T+12}" font-size="12" fill="currentColor">x</text>`;
+  if(isFinite(BEP)&&BEP<=xm)g+=`<circle cx="${X(BEP)}" cy="${Y(o.p*BEP)}" r="6" fill="#374649" stroke="#fff" stroke-width="2"/><text x="${X(BEP)+9}" y="${Y(o.p*BEP)+18}" font-size="13" font-weight="700" fill="currentColor">BEP ${nf(Math.ceil(BEP))}</text>`;
+  g+=`<text x="${W-Rt-4}" y="${Y(o.p*xm)+16}" text-anchor="end" font-size="13" font-weight="700" fill="#01B8AA">Erlöse E</text><text x="${W-Rt-4}" y="${Y(o.Kf+o.kv*xm)-8}" text-anchor="end" font-size="13" font-weight="700" fill="#FE9666">Kosten K</text><text x="${L+6}" y="${Y(o.Kf)-6}" font-size="12" fill="#A66999">Kf</text>`;
+  s.innerHTML=g}
+function lag(o){
+  const x=Math.sqrt(2*o.J*o.B/(o.E*o.L/100)),n=o.J/x,MB=o.tv*o.lz+o.mb,OB=x/2+o.mb,LUH=o.J/OB,LD=360/LUH,K=n*o.B+x/2*o.E*o.L/100;
+  return `<div class="kpis">${kpi('xopt',isFinite(x)?nf(Math.round(x))+' Stück':'–','Andler-Formel','blue')}${kpi('Bestellungen/Jahr',nf(n,1),'Jahresbedarf ÷ xopt','teal')}${kpi('MB',nf(MB)+' Stück','Nachbestellen ab hier','or')}${kpi('LUH',nf(LUH,1),'LD '+nf(LD,1)+' Tage','li')}</div><div class="big">${isFinite(x)?nf(Math.round(x)):'–'}<span style="font-size:18px;font-weight:400"> Stück pro Bestellung</span></div><div class="small">Bestell- plus Lagerhaltungskosten bei xopt: ${eur(K)} pro Jahr · Ø Lagerbestand = xopt ÷ 2 + Mindestbestand = ${nf(OB)} Stück</div><div class="fo">xopt = √(2 × Jahresbedarf × bestellfixe Kosten ÷ (Einstandspreis × Lagerhaltungskostensatz)) · MB = Tagesverbrauch × Lieferzeit + Mindestbestand · LUH = Verbrauch ÷ Ø Lagerbestand · LD = 360 ÷ LUH</div>`}
+C.forEach(upd);
+/* Übungen */
+const R=(a,b,s=1)=>a+s*Math.floor(Math.random()*(Math.floor((b-a)/s)+1)),r2=v=>Math.round(v*100)/100,MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const T={
+ebitda:{n:'EBITDA aus der GuV',g(){const U=R(80,300)*10000,M=Math.round(U*R(28,42)/100000)*1000,P=Math.round(U*R(18,28)/100000)*1000,S=Math.round(U*R(5,12)/100000)*1000,A=R(4,20)*5000,a=U-M-P-S;return{q:`Ein Industriebetrieb meldet: Umsatzerlöse ${eur(U)}, Materialaufwand ${eur(M)}, Personalaufwand ${eur(P)}, sonstige betriebliche Aufwendungen ${eur(S)}, Abschreibungen ${eur(A)}. Berechnen Sie das EBITDA.`,a,u:'€',h:'Beim EBITDA werden Zinsen, Steuern und Abschreibungen nicht abgezogen.',s:`EBITDA = ${eur(U)} − ${eur(M)} − ${eur(P)} − ${eur(S)} = <b>${eur(a)}</b>. Die AfA von ${eur(A)} bleibt außen vor.`}}},
+ebit:{n:'EBIT rückwärts aus dem JÜ',g(){const J=R(2,40)*5000,S=R(1,15)*2000,Z=R(1,12)*2500,a=J+S+Z;return{q:`Jahresüberschuss ${eur(J)}, Steuern vom Einkommen und Ertrag ${eur(S)}, Zinsaufwendungen ${eur(Z)}, keine Zinserträge. Berechnen Sie das EBIT.`,a,u:'€',h:'Von unten nach oben: JÜ + Steuern = EBT, EBT + Zinsen = EBIT.',s:`EBT = ${eur(J)} + ${eur(S)} = ${eur(J+S)}; EBIT = ${eur(J+S)} + ${eur(Z)} = <b>${eur(a)}</b>.`}}},
+nm:{n:'Nettomarge',g(){const U=R(50,400)*10000,J=Math.round(U*R(10,120)/100000)*100,a=r2(J/U*100);return{q:`Umsatzerlöse ${eur(U)}, Jahresüberschuss ${eur(J)}. Berechnen Sie die Nettomarge (NM).`,a,u:'%',t:.01,h:'NM = JÜ ÷ Umsatzerlöse × 100.',s:`NM = ${eur(J)} ÷ ${eur(U)} × 100 = <b>${pct(a)}</b>. Von jedem Euro Umsatz bleiben ${nf(a,2)} Cent Gewinn.`}}},
+ekr:{n:'Eigenkapitalrentabilität',g(){const EK=R(20,120)*10000,J=Math.round(EK*R(20,250)/100000)*100,a=r2(J/EK*100);return{q:`Eigenkapital ${eur(EK)}, Jahresüberschuss ${eur(J)}. Berechnen Sie die EKR.`,a,u:'%',t:.01,h:'EKR = JÜ ÷ EK × 100.',s:`EKR = ${eur(J)} ÷ ${eur(EK)} × 100 = <b>${pct(a)}</b>.`}}},
+gkr:{n:'Gesamtkapitalrentabilität',g(){const EK=R(20,80)*10000,FK=R(20,150)*10000,J=R(5,60)*1000,Z=Math.round(FK*R(3,8)/10000)*100,a=r2((J+Z)/(EK+FK)*100);return{q:`EK ${eur(EK)}, FK ${eur(FK)}, JÜ ${eur(J)}, Zinsaufwendungen für FK ${eur(Z)}. Berechnen Sie die GKR.`,a,u:'%',t:.01,h:'Zinsen zum Gewinn addieren und durch GK = EK + FK teilen.',s:`GKR = (${eur(J)} + ${eur(Z)}) ÷ ${eur(EK+FK)} × 100 = <b>${pct(a)}</b>.`}}},
+roi:{n:'ROI nach Du Pont',g(){const GK=R(40,200)*10000,U=GK*R(10,30)/10,J=Math.round(U*R(2,12)/10000)*100,ur=J/U*100,ku=U/GK,a=r2(J/GK*100);return{q:`Umsatzerlöse ${eur(U)}, Gewinn (JÜ) ${eur(J)}, Gesamtkapital ${eur(GK)}. Berechnen Sie den ROI.`,a,u:'%',t:.01,h:'ROI = UR × KU.',s:`UR = ${eur(J)} ÷ ${eur(U)} × 100 = ${pct(ur)}; KU = ${eur(U)} ÷ ${eur(GK)} = ${nf(ku,2)}; ROI = ${nf(ur,2)} % × ${nf(ku,2)} = <b>${pct(a)}</b>.`}}},
+az:{n:'Amortisationszeit',g(){const AK=R(4,40)*10000,N=R(4,10),RW=R(0,1)?0:R(1,4)*2000,G=R(2,15)*1000,A=(AK-RW)/N,Rf=G+A,a=r2((AK-RW)/Rf);return{q:`Eine Maschine kostet ${eur(AK)}, Nutzungsdauer ${N} Jahre, Restwert ${eur(RW)}. Der durchschnittliche Gewinn beträgt ${eur(G)} pro Jahr. Berechnen Sie die Amortisationszeit (lineare AfA).`,a,u:'Jahre',t:.02,h:'Rückfluss = Gewinn + AfA; AZ = (AK − RW) ÷ Rückfluss.',s:`AfA = (${eur(AK)} − ${eur(RW)}) ÷ ${N} = ${nf(A,2)} €; Rückfluss = ${eur(G)} + ${nf(A,2)} € = ${nf(Rf,2)} €; AZ = ${eur(AK-RW)} ÷ ${nf(Rf,2)} € = <b>${nf(a,2)} Jahre</b> – ${a<=N?'innerhalb':'außerhalb'} der ND.`}}},
+bep:{n:'Gewinnschwelle (BEP)',g(){const db=R(5,60),kv=R(5,80),p=kv+db,X=R(10,200)*100,Kf=X*db;return{q:`Verkaufspreis ${eur(p)} je Stück, variable Stückkosten ${eur(kv)}, Fixkosten ${eur(Kf)}. Berechnen Sie die Gewinnschwelle in Stück.`,a:X,u:'Stück',h:'Erst db = p − kv, dann BEP = Kf ÷ db.',s:`db = ${eur(p)} − ${eur(kv)} = ${eur(db)}; BEP = ${eur(Kf)} ÷ ${eur(db)} = <b>${nf(X)} Stück</b>.`}}},
+zus:{n:'Zusatzauftrag (DB)',g(){const kv=R(10,60),fk=R(5,20);let d=R(-8,12);if(!d)d=3;const of=kv+d,m=R(5,40)*100,a=d*m;return{q:`Freie Kapazität ist vorhanden. Variable Stückkosten ${eur(kv)}, Selbstkosten (Vollkosten) ${eur(kv+fk)} je Stück. Ein Kunde bietet für ${nf(m)} Stück ${eur(of)} je Stück. Berechnen Sie den DB des Zusatzauftrags (Verlust mit Minus).`,a,u:'€',h:'Die Fixkosten fallen ohnehin an – entscheidend ist nur der Vergleich mit kv.',s:`DB = (${eur(of)} − ${eur(kv)}) × ${nf(m)} = <b>${eur(a)}</b> → ${a>0?'annehmen, der Auftrag erhöht das Betriebsergebnis.':'ablehnen, der Preis liegt unter der kurzfristigen PUG.'}`}}},
+krit:{n:'Kritische Menge',g(){const kA=R(6,20),dk=R(1,5),kB=kA-dk,x=R(5,50)*500,fA=R(5,40)*1000,fB=fA+x*dk;return{q:`Verfahren A: Fixkosten ${eur(fA)}, kv ${eur(kA)}. Verfahren B: Fixkosten ${eur(fB)}, kv ${eur(kB)}. Berechnen Sie die kritische Menge.`,a:x,u:'Stück',h:'Kostengleichungen gleichsetzen: KfA + kvA·x = KfB + kvB·x.',s:`${nf(fA)} + ${kA}x = ${nf(fB)} + ${kB}x → ${dk}x = ${nf(fB-fA)} → x = <b>${nf(x)} Stück</b>. Darüber ist B günstiger.`}}},
+andler:{n:'Optimale Bestellmenge',g(){const J=R(20,200)*100,B=R(4,20)*10,E=R(2,40),L=R(10,30),a=Math.round(Math.sqrt(2*J*B/(E*L/100)));return{q:`Jahresbedarf ${nf(J)} Stück, bestellfixe Kosten ${eur(B)}, Einstandspreis ${eur(E)} je Stück, Lagerhaltungskostensatz ${L} %. Berechnen Sie xopt (auf ganze Stück runden).`,a,u:'Stück',t:1,h:'xopt = √(2 × Bedarf × bestellfixe Kosten ÷ (Preis × Satz)).',s:`xopt = √(2 × ${nf(J)} × ${B} ÷ (${E} × ${nf(L/100,2)})) ≈ <b>${nf(a)} Stück</b>.`}}},
+mb:{n:'Meldebestand',g(){const tv=R(10,120),lz=R(3,14),m=R(2,20)*50,a=tv*lz+m;return{q:`Tagesverbrauch ${tv} Stück, Lieferzeit ${lz} Tage, Mindestbestand ${nf(m)} Stück. Berechnen Sie den MB.`,a,u:'Stück',h:'MB = Tagesverbrauch × Lieferzeit + Mindestbestand.',s:`MB = ${tv} × ${lz} + ${nf(m)} = <b>${nf(a)} Stück</b>.`}}},
+afa:{n:'AfA im Anschaffungsjahr',g(){const N=R(4,10),AK=N*12*R(50,900),m=R(1,12),a=r2(AK/N*(13-m)/12);return{q:`Kauf einer Maschine im ${MON[m-1]}, AK ${eur(AK)}, ND ${N} Jahre, lineare AfA. Berechnen Sie die AfA zum 31.12. des Anschaffungsjahres.`,a,u:'€',t:.01,h:'Monatsgenau: Der Anschaffungsmonat zählt mit.',s:`Jahres-AfA = ${eur(AK)} ÷ ${N} = ${nf(AK/N,2)} €; ${13-m} Monate → <b>${nf(a,2)} €</b>. Buchung: ABSA an MA.`}}},
+ara:{n:'Aktive Rechnungsabgrenzung',g(){const P=12*R(50,500),m=R(2,12),a=r2(P*(m-1)/12);return{q:`Am 01.${String(m).padStart(2,'0')}. wurde die Versicherungsprämie von ${eur(P)} für 12 Monate im Voraus überwiesen und als Aufwand gebucht. Berechnen Sie den Betrag der ARA zum 31.12.`,a,u:'€',t:.01,h:'Wie viele der 12 Monate gehören ins Folgejahr?',s:`${m-1} Monate betreffen das Folgejahr: ${eur(P)} × ${m-1}/12 = <b>${nf(a,2)} €</b>. Buchung: ARA an VBEI.`}}},
+buch:{n:'Buchungssätze',g(){const L=[
+['Kauf einer Maschine auf Ziel: 50.000 € netto + 19 % USt.','MA','VE','0700 MA 50.000 €, 2600 VORST 9.500 € an 4400 VE 59.500 €'],
+['Überweisung einer Lieferantenrechnung über 11.900 € vom Bankkonto.','VE','BK','4400 VE an 2800 BK 11.900 €'],
+['Verkauf eigener Erzeugnisse auf Ziel: 20.000 € netto + 19 % USt.','FO','UEFE','2400 FO 23.800 € an 5000 UEFE 20.000 €, 4800 UST 3.800 €'],
+['Einkauf von Rohstoffen auf Ziel: 8.000 € netto + 19 % USt.','AWR','VE','6000 AWR 8.000 €, 2600 VORST 1.520 € an 4400 VE 9.520 €'],
+['Lineare Abschreibung einer Maschine zum 31.12.: 6.250 €.','ABSA','MA','6520 ABSA an 0700 MA 6.250 €'],
+['31.12.: 1.800 € der bereits als Aufwand gebuchten Versicherungsprämie betreffen das Folgejahr.','ARA','VBEI','2900 ARA an 6900 VBEI 1.800 €'],
+['31.12.: Für einen laufenden Rechtsstreit werden Kosten von 5.000 € erwartet.','RBK','RST','6770 RBK an 3900 RST 5.000 €'],
+['Ein Kunde ist in Zahlungsschwierigkeiten; seine Forderung über 11.900 € wird zweifelhaft.','ZWFO','FO','2470 ZWFO an 2400 FO 11.900 €'],
+['31.12.: Einzelwertberichtigung auf die zweifelhafte Forderung, 40 % von 10.000 € netto.','ABFO','ZWFO','6950 ABFO an 2470 ZWFO 4.000 €'],
+['Die Bank belastet uns mit Darlehenszinsen von 1.200 €.','ZAW','BK','7510 ZAW an 2800 BK 1.200 €']];
+const c=L[R(0,L.length-1)];return{q:'Geschäftsfall: '+c[0]+' Wählen Sie das Hauptkonto im Soll und im Haben.',b:[c[1],c[2]],h:'Was nimmt zu, was ab? Aktivkonten und Aufwand stehen bei Zugang im Soll.',s:'Buchungssatz: <b>'+c[3]+'</b>'}}}
+};
+const ACC=['MA','BK','FO','ZWFO','VORST','ARA','VE','UST','RST','PRA','UEFE','AWR','ABSA','RBK','VBEI','ABFO','ZAW'];
+let SC={ok:0,n:0};try{SC=JSON.parse(localStorage.getItem('bwr-sc'))||SC}catch(e){}
+const showSc=()=>{$('#score').textContent=`Richtig: ${SC.ok} von ${SC.n}`;try{localStorage.setItem('bwr-sc',JSON.stringify(SC))}catch(e){}};
+$('#topic').innerHTML='<option value="">Zufallsmix – alle Themen</option>'+Object.entries(T).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+let cur=null,done=false;
+function parse(s){s=s.replace(/[\s€%]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return parseFloat(s)}
+function next(){const ks=Object.keys(T),k=$('#topic').value||ks[R(0,ks.length-1)];cur={k,...T[k].g()};done=false;const el=$('#task');
+  const opt=ACC.map(a=>`<option value="${a}">${G[a].l}</option>`).join('');
+  el.innerHTML=`<div class="top">${T[k].n}</div><p class="q">${cur.q}</p>${cur.b?`<div class="ans"><label style="flex:1 1 240px">Soll<select id="s1"><option value="">– wählen –</option>${opt}</select></label><label style="flex:1 1 240px">Haben<select id="s2"><option value="">– wählen –</option>${opt}</select></label></div>`:`<div class="ans"><input id="inp" inputmode="decimal" autocomplete="off" aria-label="Ihr Ergebnis"><span class="u">${cur.u}</span></div>`}<div class="ans"><button class="btn p" id="chk" type="button">Prüfen</button><button class="btn" id="hnt" type="button">Tipp</button><button class="btn" id="sol" type="button">Lösung</button><button class="btn" id="nx" type="button">Neue Aufgabe</button></div><div class="fb" id="fb"></div>`;
+  wrap(el.querySelector('.q'));const i=$('#inp');if(i)i.addEventListener('keydown',e=>{if(e.key==='Enter')check()})}
+function fb(c,h){const f=$('#fb');f.insertAdjacentHTML('beforeend',`<div class="${c}">${h}</div>`);wrap(f.lastElementChild)}
+function check(){let ok;if(cur.b){ok=$('#s1').value===cur.b[0]&&$('#s2').value===cur.b[1]}else{const v=parse($('#inp').value);if(!isFinite(v)){$('#fb').innerHTML='';fb('hint','Bitte eine Zahl eingeben.');return}const t=cur.t??.5;ok=Math.abs(v-cur.a)<=Math.max(t,Math.abs(cur.a)*.001)}
+  if(!done){SC.n++;if(ok)SC.ok++;done=true;showSc()}$('#fb').innerHTML='';fb(ok?'ok':'no',ok?'<b>Richtig!</b> '+cur.s:'<b>Noch nicht.</b> Versuch es noch einmal oder nimm einen Tipp.')}
+$('#task').addEventListener('click',e=>{const id=e.target.id;if(id==='chk')check();else if(id==='hnt')fb('hint','<b>Tipp:</b> '+cur.h);else if(id==='sol'){if(!done){SC.n++;done=true;showSc()}fb('sol','<b>Lösung:</b> '+cur.s)}else if(id==='nx')next()});
+$('#topic').addEventListener('change',next);$('#reset').addEventListener('click',()=>{SC={ok:0,n:0};showSc()});
+showSc();next();
+/* Glossar */
+function gl(){const q=$('#q').value.trim().toLowerCase();const el=$('#gl');el.innerHTML=Object.entries(G).filter(([k,g])=>!q||(k+' '+g.l+' '+(g.d||'')+' '+(g.f||'')).toLowerCase().includes(q)).map(([k,g])=>`<div class="gi" style="--c:var(--${g.c})"><b>${k}</b><div class="l">${g.l}</div><p>${g.d||''}</p>${g.f?`<p class="f">${g.f}</p>`:''}${g.e?`<p>${g.e}</p>`:''}</div>`).join('')||'<p>Kein Eintrag gefunden.</p>';wrap(el);el.querySelectorAll('.gi>b .k').forEach(b=>b.replaceWith(b.textContent))}
+$('#q').addEventListener('input',gl);gl();
+/* Tabs */
+const tabs=[...document.querySelectorAll('nav button')];
+function route(){const h=location.hash.slice(1),t=['labor','uebungen','glossar'].includes(h)?h:'labor';tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['labor','uebungen','glossar'].forEach(s=>$('#'+s).hidden=s!==t);if(t==='labor')drawBE(BE)}
+tabs.forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.t;route()}));window.addEventListener('hashchange',route);
+wrap(document.querySelector('header p'));wrap(document.querySelector('#labor .lead'));wrap(document.querySelector('#calcs'));route();
+}
+</script>
+</body>
+</html>
