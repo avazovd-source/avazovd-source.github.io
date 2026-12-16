@@ -401,11 +401,27 @@ $('x-mail').onclick = function(){ if (!need()) return; var b = $('x-mail'); b.di
   }, { passive: true });
   document.addEventListener('touchend', function(){
     var go = y0 !== null && dy >= NEED && !dirty();
-    if (go) { ptr.textContent = 'Оновлюю…'; setTimeout(function(){ location.reload(); }, 150); y0 = null; return; }
+    if (go) { ptr.textContent = 'Оновлюю…'; setTimeout(function(){ location.replace(location.pathname + '?v=' + Date.now()); }, 150); y0 = null; return; }
     reset();
   }, { passive: true });
   document.addEventListener('touchcancel', reset, { passive: true });
 })();
+// Самооновлення: якщо на сервері новіша версія сторінки, перезавантажуємо її в обхід кешу телефона.
+var APP_VER = '2026-12-16.5';
+function checkVersion(){
+  fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
+    v = v.trim();
+    if (!v || v === APP_VER) return;
+    var busy = (!$('s-entry').classList.contains('hidden') && ($('e-qty').value || $('e-comment').value || $('e-photo').value)) ||
+               (!$('s-help').classList.contains('hidden') && $('h-text').value.trim());
+    var tried = null; try { tried = sessionStorage.getItem('tmc_ver_try'); } catch (e) {}
+    if (busy || tried === v) return;
+    try { sessionStorage.setItem('tmc_ver_try', v); } catch (e) {}
+    location.replace(location.pathname + '?v=' + encodeURIComponent(v));
+  }).catch(function(){});
+}
+checkVersion();
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) checkVersion(); });
 $('help').onclick = function(){ openSheet('s-help'); $('h-text').focus(); };
 $('h-arrow').onclick = function(){ closeSheet('s-help'); };
 $('h-close').onclick = function(){ closeSheet('s-help'); };
