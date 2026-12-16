@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>ТМЦ ІНВЕНТА</title>
+<meta name="theme-color" content="#042c67">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ТМЦ ІНВЕНТА">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root { --beige:#CEC0B3; --ink:#374649; --teal:#01B8AA; --navy:#042c67; --orange:#F5821F; --red:#FF0000; --green:#2E9E44; --line:#e3ddd6; --bg:#faf8f5; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; font:16px/1.35 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--navy); color:#fff; padding:calc(10px + env(safe-area-inset-top)) 14px 10px; position:sticky; top:0; z-index:5; border-bottom:3px solid var(--orange); }
+  header h1 { margin:0; font-size:18px; }
+  header .sub { font-size:13px; opacity:.85; }
+  main { padding:12px 14px 90px; max-width:640px; margin:0 auto; }
+  .hidden { display:none !important; }
+  label { display:block; font-size:13px; margin:12px 0 4px; }
+  input, select, textarea { width:100%; font:inherit; padding:12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); }
+  button { font:inherit; border:0; border-radius:10px; padding:13px 14px; background:var(--navy); color:#fff; font-weight:600; width:100%; margin-top:12px; }
+  button.ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  button.small { width:auto; padding:7px 10px; margin:0; font-size:13px; font-weight:500; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 10px; }
+  .chip { padding:9px 12px; border:1px solid var(--line); border-radius:20px; background:#fff; font-size:14px; }
+  .chip.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .tabs { display:flex; gap:8px; margin-bottom:10px; }
+  .tabs .chip { flex:1; text-align:center; }
+  .row { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-top:8px; }
+  .row .n { font-weight:600; }
+  .row .m { font-size:13px; opacity:.8; margin-top:2px; display:flex; justify-content:space-between; gap:8px; }
+  .badge { color:var(--green); font-weight:600; white-space:nowrap; }
+  .add { border-style:dashed; color:var(--navy); font-weight:600; text-align:center; }
+  .sheet { position:fixed; inset:0; background:var(--bg); z-index:10; overflow:auto; padding:0 0 30px; }
+  .sheet .body { padding:12px 14px; max-width:640px; margin:0 auto; }
+  .two { display:flex; gap:10px; } .two > div { flex:1; }
+  .qty { font-size:26px; font-weight:700; text-align:center; }
+  .toast { position:fixed; left:14px; right:14px; bottom:16px; background:var(--ink); color:#fff; padding:12px 14px; border-radius:10px; z-index:20; text-align:center; }
+  .warn { background:#fff; border:1px solid var(--red); color:var(--red); border-radius:10px; padding:10px 12px; margin-bottom:10px; font-size:14px; }
+  .note { font-size:13px; opacity:.8; margin-top:8px; }
+  .cancelled { opacity:.45; text-decoration:line-through; }
+  .btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .btns button { margin-top:0; padding:11px 8px; font-size:14px; }
+  table { width:100%; border-collapse:collapse; font-size:12px; margin-top:10px; background:#fff; }
+  th { background:var(--beige); text-align:left; } th, td { border:1px solid var(--line); padding:5px 6px; vertical-align:top; }
+  td.num, th.num { text-align:right; white-space:nowrap; } .short { color:var(--red); font-weight:700; } .over { color:var(--green); }
+  .chk { display:flex; align-items:center; gap:8px; margin:10px 0; font-size:14px; } .chk input { width:auto; }
+  #print-title { display:none; }
+  @media print {
+    header, .chips, .tabs, .btns, .chk, #s-note, .toast, #q-warn { display:none !important; }
+    body { background:#fff; } main { padding:0; max-width:none; } #print-title { display:block; font-size:13px; margin-bottom:6px; }
+    table { font-size:9px; } th { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>ТМЦ ІНВЕНТА</h1>
+  <div class="sub" id="who"></div>
+</header>
+
+<main id="s-login" class="hidden">
+  <label>Пошта</label>
+  <input id="l-name" type="email" inputmode="email" autocomplete="username" autocapitalize="none" placeholder="name@goodwine.ua">
+  <label>Пароль</label>
+  <input id="l-pin" type="password" autocomplete="current-password">
+  <button id="l-go">Увійти</button>
+  <div class="note" id="l-msg"></div>
+</main>
+
+<main id="s-main" class="hidden">
+  <div id="q-warn" class="warn hidden"></div>
+  <div class="chips" id="whs"></div>
+  <div class="tabs">
+    <div class="chip on" id="t-add">Внести</div>
+    <div class="chip" id="t-list">Записи</div>
+    <div class="chip" id="t-sum">Підсумок</div>
+  </div>
+  <div id="p-add">
+    <input id="q" type="search" placeholder="Кілька літер назви або артикул" autocomplete="off">
+    <div class="note" id="q-info"></div>
+    <div id="res"></div>
+  </div>
+  <div id="p-list" class="hidden"></div>
+  <div id="p-sum" class="hidden">
+    <label class="chk"><input type="checkbox" id="s-only" checked> Лише пораховані позиції</label>
+    <div class="btns">
+      <button id="x-csv" class="ghost">CSV</button><button id="x-xlsx" class="ghost">Excel</button>
+      <button id="x-pdf" class="ghost">PDF</button><button id="x-print" class="ghost">Друк</button>
+      <button id="x-mail">На мою пошту (Outlook)</button><button id="x-out" class="ghost">Вийти</button>
+    </div>
+    <div class="note" id="s-note"></div>
+    <div id="print-title"></div>
+    <div id="s-table"></div>
+  </div>
+</main>
+
+<div id="s-entry" class="sheet hidden">
+  <header><h1 id="e-title"></h1><div class="sub" id="e-sub"></div></header>
+  <div class="body">
+    <div id="e-new" class="hidden">
+      <label>Назва нової позиції</label>
+      <input id="e-name" autocomplete="off">
+      <div class="two">
+        <div><label>Артикул (якщо є)</label><input id="e-art" autocomplete="off"></div>
+        <div><label>Одиниця</label>
+          <select id="e-unit"><option>шт.</option><option>кг.</option><option>л.</option><option>м.</option><option>уп.</option><option>пак.</option><option>рул.</option><option>компл.</option></select>
+        </div>
+      </div>
+    </div>
+    <label>Кількість <span id="e-u"></span></label>
+    <input id="e-qty" class="qty" inputmode="decimal" autocomplete="off">
+    <label>Місце зберігання</label>
+    <input id="e-place" list="places" autocomplete="off" placeholder="стелаж, кімната, шафа">
+    <datalist id="places"></datalist>
+    <label>Коментар</label>
+    <input id="e-comment" autocomplete="off">
+    <label>Фото</label>
+    <input id="e-photo" type="file" accept="image/*" capture="environment">
+    <button id="e-save">Зберегти</button>
+    <button id="e-back" class="ghost">До пошуку</button>
+    <div class="note" id="e-total"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+<script>
+var S = { token:null, data:null, wh:0, cur:null, queue:[], busy:false };
+function $(id){ return document.getElementById(id); }
+function ls(k, v){ try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e){ return null; } }
+var API_URL = 'https://script.google.com/macros/s/AKfycbxrDnO24txtWQ2nuUDJBbVojpqbI2lyXp201hPdyMYQovFNilpu6hhw6tDe-SA_h5nn/exec';
+function call(fn){
+  var args = [].slice.call(arguments, 1);
+  return fetch(API_URL, { method:'POST', body: JSON.stringify({ fn: fn, args: args }), redirect:'follow' })
+    .then(function(r){ return r.json(); })
+    .then(function(j){ if (!j.ok) throw new Error(j.error || 'Помилка сервера'); return j.result; });
+}
+function show(id){ ['s-login','s-main'].forEach(function(x){ $(x).classList.toggle('hidden', x !== id); }); }
+function toast(t){ var e = $('toast'); e.textContent = t; e.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(function(){ e.classList.add('hidden'); }, 2200); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function fmt(n){ return (Math.round(n * 1000) / 1000).toString().replace('.', ','); }
+
+function start(){
+  try { S.queue = JSON.parse(ls('tmc_queue') || '[]'); } catch(e){ S.queue = []; }
+  S.token = ls('tmc_token');
+  if (S.token) load(); else showLogin();
+}
+function showLogin(msg){
+  show('s-login'); $('who').textContent = ''; $('l-msg').textContent = msg || '';
+  $('l-name').value = ls('tmc_email') || '';
+}
+$('l-go').onclick = function(){
+  $('l-msg').textContent = 'Перевіряю…';
+  call('login', $('l-name').value, $('l-pin').value).then(function(r){
+    if (r.error) { $('l-msg').textContent = r.error; return; }
+    S.token = r.token; ls('tmc_token', r.token); ls('tmc_email', $('l-name').value.trim()); $('l-pin').value = ''; load();
+  }).catch(function(){ $('l-msg').textContent = 'Немає зв\'язку. Спробуйте ще раз.'; });
+};
+function load(){
+  $('who').textContent = 'Завантажую довідник…'; show('s-main');
+  call('getData', S.token).then(function(d){
+    S.data = d;
+    d.items.forEach(function(it){ it[4] = (it[2] + ' ' + it[1]).toLowerCase(); });
+    var w = parseInt(ls('tmc_wh') || '0', 10); S.wh = (w >= 0 && w < d.warehouses.length) ? w : 0;
+    $('who').textContent = d.name + ' · інвентаризація ' + d.session;
+    S.queue.forEach(function(e){ bump(e, e.qty); });
+    renderWh(); renderPlaces(); search(); renderQueue(); flush();
+  }).catch(function(err){
+    if (String(err && err.message).indexOf('AUTH') >= 0) { ls('tmc_token', null); S.token = null; showLogin('Увійдіть ще раз'); }
+    else $('who').textContent = 'Немає зв\'язку. Оновіть сторінку.';
+  });
+}
+function renderWh(){
+  $('whs').innerHTML = S.data.warehouses.map(function(w, i){ return '<div class="chip' + (i === S.wh ? ' on' : '') + '" data-i="' + i + '">' + esc(w) + '</div>'; }).join('');
+}
+$('whs').onclick = function(ev){ var c = ev.target.closest('.chip'); if (!c) return; S.wh = +c.dataset.i; ls('tmc_wh', String(S.wh)); renderWh(); search(); if (!$('p-list').classList.contains('hidden')) renderList(); if (!$('p-sum').classList.contains('hidden')) loadSum(); };
+function renderPlaces(){ $('places').innerHTML = S.data.places.map(function(p){ return '<option value="' + esc(p) + '">'; }).join(''); }
+function ckey(wh, art, name){ return wh + '|' + art + '|' + name; }
+function bump(e, d){ var k = ckey(e.wh, e.art || '', e.name); S.data.counted[k] = (S.data.counted[k] || 0) + d; }
+
+function search(){
+  var q = $('q').value.trim().toLowerCase(), toks = q.split(/\s+/).filter(Boolean), out = [], total = 0, whName = S.data.warehouses[S.wh];
+  for (var i = 0; i < S.data.items.length; i++) {
+    var it = S.data.items[i]; if (it[0] !== S.wh) continue; total++;
+    var ok = true; for (var t = 0; t < toks.length; t++) if (it[4].indexOf(toks[t]) < 0) { ok = false; break; }
+    if (ok) out.push(i);
+  }
+  $('q-info').textContent = toks.length ? ('Знайдено: ' + out.length + ' з ' + total) : ('У довіднику складу: ' + total + ' позицій');
+  var html = out.slice(0, 40).map(function(i){
+    var it = S.data.items[i], c = S.data.counted[ckey(whName, it[1], it[2])];
+    return '<div class="row" data-i="' + i + '"><div class="n">' + esc(it[2]) + '</div><div class="m"><span>' + (it[1] ? 'арт. ' + esc(it[1]) + ' · ' : '') + esc(it[3]) + '</span>' + (c ? '<span class="badge">пораховано: ' + fmt(c) + '</span>' : '') + '</div></div>';
+  }).join('');
+  if (out.length > 40) html += '<div class="note">Показано перші 40. Додайте літер, щоб звузити.</div>';
+  html += '<div class="row add" id="add-new">+ Додати позицію, якої нема у списку</div>';
+  $('res').innerHTML = html;
+}
+$('q').oninput = search;
+$('res').onclick = function(ev){
+  if (ev.target.closest('#add-new')) { openEntry(null); return; }
+  var r = ev.target.closest('.row'); if (r && r.dataset.i) openEntry(S.data.items[+r.dataset.i]);
+};
+
+function openEntry(it){
+  var whName = S.data.warehouses[S.wh];
+  S.cur = it ? { wh: whName, art: it[1], name: it[2], unit: it[3], isNew: false } : { wh: whName, isNew: true };
+  $('e-new').classList.toggle('hidden', !!it);
+  $('e-title').textContent = it ? it[2] : 'Нова позиція';
+  $('e-sub').textContent = whName + (it && it[1] ? ' · арт. ' + it[1] : '');
+  $('e-u').textContent = it ? '(' + it[3] + ')' : '';
+  if (!it) { $('e-name').value = $('q').value.trim(); $('e-art').value = ''; }
+  $('e-qty').value = ''; $('e-comment').value = ''; $('e-photo').value = '';
+  $('e-place').value = ls('tmc_place') || '';
+  showTotal(); $('s-entry').classList.remove('hidden');
+  setTimeout(function(){ (it ? $('e-qty') : $('e-name')).focus(); }, 50);
+}
+function showTotal(){
+  var c = S.cur; if (!c || !c.name) { $('e-total').textContent = ''; return; }
+  var t = S.data.counted[ckey(c.wh, c.art || '', c.name)];
+  $('e-total').textContent = t ? ('Вже внесено по цій позиції: ' + fmt(t) + ' ' + (c.unit || '')) : 'По цій позиції ще нічого не внесено.';
+}
+$('e-back').onclick = function(){ $('s-entry').classList.add('hidden'); search(); $('q').focus(); };
+
+function readPhoto(file){
+  return new Promise(function(res){
+    if (!file) return res('');
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function(){
+      var m = 1280, k = Math.min(1, m / Math.max(img.width, img.height));
+      var cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+      res(cv.toDataURL('image/jpeg', 0.7).split(',')[1]);
+    };
+    img.onerror = function(){ res(''); };
+    img.src = url;
+  });
+}
+$('e-save').onclick = function(){
+  var c = S.cur, qty = parseFloat($('e-qty').value.replace(',', '.'));
+  if (c.isNew) {
+    c.name = $('e-name').value.trim(); c.art = $('e-art').value.trim(); c.unit = $('e-unit').value;
+    if (!c.name) { toast('Вкажіть назву'); return; }
+  }
+  if (!isFinite(qty) || qty < 0) { toast('Вкажіть кількість'); return; }
+  var place = $('e-place').value.trim(); ls('tmc_place', place);
+  $('e-save').disabled = true;
+  readPhoto($('e-photo').files[0]).then(function(photo){
+    var e = { id: 'T' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), wh: c.wh, art: c.art || '', name: c.name, unit: c.unit, qty: qty, place: place, comment: $('e-comment').value.trim(), isNew: c.isNew, photo: photo };
+    S.queue.push(e); saveQueue(); bump(e, qty);
+    if (c.isNew) {
+      var wi = S.data.warehouses.indexOf(c.wh);
+      var exists = S.data.items.some(function(it){ return it[0] === wi && it[1] === e.art && it[2] === e.name; });
+      if (!exists) S.data.items.push([wi, e.art, e.name, e.unit, (e.name + ' ' + e.art).toLowerCase()]);
+      c.isNew = false; $('e-new').classList.add('hidden'); $('e-title').textContent = e.name; $('e-u').textContent = '(' + e.unit + ')';
+    }
+    if (place && S.data.places.indexOf(place) < 0) { S.data.places.push(place); renderPlaces(); }
+    $('e-qty').value = ''; $('e-comment').value = ''; $('e-photo').value = ''; $('e-save').disabled = false;
+    showTotal(); toast('Збережено: ' + fmt(qty) + ' ' + e.unit); $('e-qty').focus(); renderQueue(); flush();
+  });
+};
+function saveQueue(){
+  if (ls('tmc_queue', JSON.stringify(S.queue)) === null && S.queue.length) {
+    var light = S.queue.map(function(e){ var c = {}; for (var k in e) c[k] = e[k]; c.photo = ''; return c; });
+    ls('tmc_queue', JSON.stringify(light));
+  }
+}
+function renderQueue(){
+  var w = $('q-warn');
+  if (!S.queue.length) { w.classList.add('hidden'); return; }
+  w.classList.remove('hidden');
+  w.innerHTML = 'Не надіслано записів: ' + S.queue.length + '. Вони збережені в телефоні. <button class="small ghost" id="q-retry">Надіслати</button>';
+  $('q-retry').onclick = flush;
+}
+function flush(){
+  if (S.busy || !S.queue.length) return;
+  S.busy = true;
+  var e = S.queue[0];
+  call('saveEntry', S.token, e).then(function(r){
+    S.busy = false;
+    if (r && r.error) { toast(r.error); bump(e, -e.qty); }
+    S.queue.shift(); saveQueue(); renderQueue(); flush();
+  }).catch(function(){ S.busy = false; renderQueue(); });
+}
+window.addEventListener('online', flush);
+
+$('t-add').onclick = function(){ tab('add'); };
+$('t-list').onclick = function(){ tab('list'); renderList(true); };
+$('t-sum').onclick = function(){ tab('sum'); loadSum(); };
+function tab(t){ ['add','list','sum'].forEach(function(x){ $('t-' + x).classList.toggle('on', x === t); $('p-' + x).classList.toggle('hidden', x !== t); }); }
+
+var HEAD = ['Артикул','Назва','Од.','Залишок 1С','Факт','Різниця','Записів','Результат'];
+function loadSum(){
+  var wh = S.data.warehouses[S.wh], only = $('s-only').checked;
+  $('s-note').textContent = 'Завантажую…'; $('s-table').innerHTML = ''; S.sum = null;
+  return call('getSummary', S.token, wh, only).then(function(r){
+    S.sum = r; var n = r.rows.length, c = r.rows.filter(function(x){ return x[6] > 0; }).length;
+    $('s-note').textContent = 'Позицій: ' + n + ', пораховано: ' + c + (S.queue.length ? '. Увага: ' + S.queue.length + ' записів ще не надіслано.' : '');
+    $('print-title').textContent = 'Інвентаризація ТМЦ ' + r.session + ' · ' + wh + ' · ' + new Date().toLocaleString('uk-UA') + ' · ' + S.data.name;
+    $('s-table').innerHTML = '<table><thead><tr>' + HEAD.map(function(h, i){ return '<th' + (i > 2 && i < 7 ? ' class="num"' : '') + '>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      r.rows.map(function(x){ var cl = x[7] === 'Нестача' ? ' short' : x[7] === 'Надлишок' ? ' over' : '';
+        return '<tr><td>' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td><td>' + esc(x[2]) + '</td><td class="num">' + (x[3] === '' ? '' : fmt(x[3])) + '</td><td class="num">' + fmt(x[4]) + '</td><td class="num' + cl + '">' + fmt(x[5]) + '</td><td class="num">' + x[6] + '</td><td class="' + cl.trim() + '">' + x[7] + '</td></tr>'; }).join('') + '</tbody></table>';
+  }).catch(function(e){ authFail(e) || ($('s-note').textContent = 'Немає зв\'язку. Спробуйте ще раз.'); });
+}
+$('s-only').onchange = loadSum;
+function authFail(e){ if (String(e && e.message).indexOf('AUTH') < 0) return false; ls('tmc_token', null); S.token = null; showLogin('Увійдіть ще раз'); return true; }
+function fname(){ return ('ТМЦ_' + S.sum.session + '_' + S.sum.wh).replace(/[^0-9A-Za-zА-Яа-яІіЇїЄєҐґ_\-]+/g, '_'); }
+function download(blob, name){
+  var file = null; try { file = new File([blob], name, { type: blob.type }); } catch(e){}
+  if (file && navigator.canShare && navigator.canShare({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
+    navigator.share({ files: [file], title: name }).catch(function(){}); return;
+  }
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+function need(){ if (!S.sum) { toast('Спершу дочекайтесь підсумку'); return false; } return true; }
+function csvText(){
+  return '\uFEFF' + [HEAD].concat(S.sum.rows).map(function(r){ return r.map(function(c){
+    var s = typeof c === 'number' ? String(c).replace('.', ',') : String(c);
+    return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(';'); }).join('\r\n');
+}
+function xlsxB64(){
+  if (!window.XLSX) return null;
+  var ws = XLSX.utils.aoa_to_sheet([HEAD].concat(S.sum.rows));
+  ws['!cols'] = [10, 55, 7, 12, 10, 10, 9, 13].map(function(w){ return { wch: w }; });
+  S.sum.rows.forEach(function(r, i){ var c = ws['A' + (i + 2)]; if (c) { c.t = 's'; c.v = String(r[0]); } });
+  var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Підсумок');
+  return XLSX.write(wb, { bookType: 'xlsx', type: 'base64' });
+}
+function b64blob(b64, type){ var bin = atob(b64), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: type }); }
+$('x-csv').onclick = function(){ if (need()) download(new Blob([csvText()], { type: 'text/csv;charset=utf-8' }), fname() + '.csv'); };
+$('x-xlsx').onclick = function(){ if (!need()) return; var b = xlsxB64(); if (!b) { toast('Excel-модуль не завантажився. Перевірте інтернет.'); return; }
+  download(b64blob(b, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'), fname() + '.xlsx'); };
+$('x-pdf').onclick = function(){ if (!need()) return; toast('Готую PDF…');
+  call('exportPdf', S.token, S.sum.wh, $('s-only').checked).then(function(r){ download(b64blob(r.base64, 'application/pdf'), r.name); }).catch(function(e){ authFail(e) || toast('Не вдалося зробити PDF'); }); };
+$('x-print').onclick = function(){ if (need()) window.print(); };
+$('x-mail').onclick = function(){ if (!need()) return; var b = $('x-mail'); b.disabled = true; toast('Надсилаю…');
+  call('sendReport', S.token, S.sum.wh, $('s-only').checked, xlsxB64()).then(function(r){ b.disabled = false; toast('Надіслано на ' + r.to + ', файлів: ' + r.files); })
+    .catch(function(e){ b.disabled = false; authFail(e) || toast('Не вдалося надіслати'); }); };
+$('x-out').onclick = function(){ ls('tmc_token', null); S.token = null; showLogin(); };
+function renderList(refresh){
+  var box = $('p-list'), whName = S.data.warehouses[S.wh];
+  function draw(){
+    var rows = S.data.entries.filter(function(e){ return e.wh === whName; });
+    box.innerHTML = (rows.length ? '' : '<div class="note">По цьому складу записів ще немає.</div>') + rows.map(function(e){
+      var off = e.status === 'Скасовано';
+      return '<div class="row' + (off ? ' cancelled' : '') + '"><div class="n">' + esc(e.name) + ' — ' + fmt(e.qty) + ' ' + esc(e.unit) + '</div><div class="m"><span>' + esc(e.date) + ' ' + esc(e.time) + ' · ' + esc(e.author) + (e.place ? ' · ' + esc(e.place) : '') + '</span>' + (off ? '' : '<button class="small ghost" data-id="' + esc(e.id) + '">Скасувати</button>') + '</div></div>';
+    }).join('');
+  }
+  if (!refresh) { draw(); return; }
+  box.innerHTML = '<div class="note">Завантажую…</div>';
+  call('getData', S.token).then(function(d){ S.data.entries = d.entries; S.data.counted = d.counted; S.queue.forEach(function(e){ bump(e, e.qty); }); draw(); }).catch(function(){ draw(); });
+}
+$('p-list').onclick = function(ev){
+  var b = ev.target.closest('button[data-id]'); if (!b) return;
+  b.disabled = true;
+  call('cancelEntry', S.token, b.dataset.id).then(function(r){ if (r.error) toast(r.error); renderList(true); }).catch(function(){ b.disabled = false; toast('Немає зв\'язку'); });
+};
+start();
+</script>
+</body>
+</html>
