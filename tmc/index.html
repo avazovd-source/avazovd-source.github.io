@@ -18,6 +18,7 @@
   header { background:var(--navy); color:#fff; padding:calc(10px + env(safe-area-inset-top)) 14px 10px; position:sticky; top:0; z-index:5; border-bottom:3px solid var(--orange); }
   header h1 { margin:0; font-size:18px; }
   header .sub { font-size:13px; opacity:.85; }
+  #help { position:absolute; right:12px; top:calc(10px + env(safe-area-inset-top)); width:38px; height:38px; margin:0; padding:0; border-radius:50%; background:var(--orange); font-size:20px; font-weight:700; }
   main { padding:12px 14px 90px; max-width:640px; margin:0 auto; }
   .hidden { display:none !important; }
   label { display:block; font-size:13px; margin:12px 0 4px; }
@@ -60,6 +61,7 @@
 <header>
   <h1>ТМЦ ІНВЕНТА</h1>
   <div class="sub" id="who"></div>
+  <button id="help" class="hidden" aria-label="Запит на доробку">?</button>
 </header>
 
 <main id="s-login" class="hidden">
@@ -126,6 +128,17 @@
   </div>
 </div>
 
+<div id="s-help" class="sheet hidden">
+  <header><h1>Запит на доробку</h1><div class="sub">Що додати, змінити або виправити в застосунку</div></header>
+  <div class="body">
+    <label>Ваш запит</label>
+    <textarea id="h-text" rows="7" maxlength="2000" placeholder="Наприклад: додати поле «термін придатності»"></textarea>
+    <div class="note">Запит одразу йде Ділшоду на пошту і записується в аркуш «Запити».</div>
+    <button id="h-send">Надіслати запит</button>
+    <button id="h-close" class="ghost">Закрити</button>
+  </div>
+</div>
+
 <div id="toast" class="toast hidden"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
@@ -151,7 +164,7 @@ function start(){
   if (S.token) load(); else showLogin();
 }
 function showLogin(msg){
-  show('s-login'); $('who').textContent = ''; $('l-msg').textContent = msg || '';
+  show('s-login'); $('who').textContent = ''; $('l-msg').textContent = msg || ''; $('help').classList.add('hidden'); $('s-help').classList.add('hidden');
   $('l-name').value = ls('tmc_email') || '';
 }
 $('l-go').onclick = function(){
@@ -167,7 +180,7 @@ function load(){
     S.data = d;
     d.items.forEach(function(it){ it[4] = (it[2] + ' ' + it[1]).toLowerCase(); });
     var w = parseInt(ls('tmc_wh') || '0', 10); S.wh = (w >= 0 && w < d.warehouses.length) ? w : 0;
-    $('who').textContent = d.name + ' · інвентаризація ' + d.session;
+    $('who').textContent = d.name + ' · інвентаризація ' + d.session; $('help').classList.remove('hidden');
     S.queue.forEach(function(e){ bump(e, e.qty); });
     renderWh(); renderPlaces(); search(); renderQueue(); flush();
   }).catch(function(err){
@@ -340,6 +353,20 @@ $('x-print').onclick = function(){ if (need()) window.print(); };
 $('x-mail').onclick = function(){ if (!need()) return; var b = $('x-mail'); b.disabled = true; toast('Надсилаю…');
   call('sendReport', S.token, S.sum.wh, $('s-only').checked, xlsxB64()).then(function(r){ b.disabled = false; toast('Надіслано на ' + r.to + ', файлів: ' + r.files); })
     .catch(function(e){ b.disabled = false; authFail(e) || toast('Не вдалося надіслати'); }); };
+$('help').onclick = function(){ $('s-help').classList.remove('hidden'); $('h-text').focus(); };
+$('h-close').onclick = function(){ $('s-help').classList.add('hidden'); };
+$('h-send').onclick = function(){
+  var t = $('h-text').value.trim(), b = $('h-send');
+  if (t.length < 3) { toast('Напишіть запит'); return; }
+  if (!S.reqId) S.reqId = 'Q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  b.disabled = true; toast('Надсилаю…');
+  call('sendRequest', S.token, S.reqId, t, S.data && S.data.warehouses ? S.data.warehouses[S.wh] : '').then(function(r){
+    b.disabled = false;
+    if (r.error) { toast(r.error); return; }
+    S.reqId = null; $('h-text').value = ''; $('s-help').classList.add('hidden');
+    toast(r.mailed === false ? 'Запит записано, але лист не пішов' : 'Запит надіслано');
+  }).catch(function(e){ b.disabled = false; authFail(e) || toast('Не вдалося надіслати. Перевірте інтернет і натисніть ще раз.'); });
+};
 $('x-out').onclick = function(){ ls('tmc_token', null); S.token = null; showLogin(); };
 function renderList(refresh){
   var box = $('p-list'), whName = S.data.warehouses[S.wh];
