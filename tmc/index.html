@@ -18,6 +18,8 @@
   header { background:var(--navy); color:#fff; padding:calc(10px + env(safe-area-inset-top)) 14px 10px; position:sticky; top:0; z-index:5; border-bottom:3px solid var(--orange); }
   header h1 { margin:0; font-size:18px; }
   header .sub { font-size:13px; opacity:.85; }
+  .back { position:absolute; left:10px; top:calc(8px + env(safe-area-inset-top)); width:40px; height:40px; margin:0; padding:0; border-radius:50%; background:var(--red); color:#fff; font-size:24px; font-weight:700; line-height:1; }
+  .sheet header { padding-left:60px; min-height:calc(56px + env(safe-area-inset-top)); }
   #help { position:absolute; right:12px; top:calc(10px + env(safe-area-inset-top)); width:38px; height:38px; margin:0; padding:0; border-radius:50%; background:var(--orange); font-size:20px; font-weight:700; }
   main { padding:12px 14px 90px; max-width:640px; margin:0 auto; }
   .hidden { display:none !important; }
@@ -101,7 +103,7 @@
 </main>
 
 <div id="s-entry" class="sheet hidden">
-  <header><h1 id="e-title"></h1><div class="sub" id="e-sub"></div></header>
+  <header><button class="back" id="e-arrow" aria-label="Назад">←</button><h1 id="e-title"></h1><div class="sub" id="e-sub"></div></header>
   <div class="body">
     <div id="e-new" class="hidden">
       <label>Назва нової позиції</label>
@@ -129,7 +131,7 @@
 </div>
 
 <div id="s-help" class="sheet hidden">
-  <header><h1>Запит на доробку</h1><div class="sub">Що додати, змінити або виправити в застосунку</div></header>
+  <header><button class="back" id="h-arrow" aria-label="Назад">←</button><h1>Запит на доробку</h1><div class="sub">Що додати, змінити або виправити в застосунку</div></header>
   <div class="body">
     <label>Ваш запит</label>
     <textarea id="h-text" rows="7" maxlength="2000" placeholder="Наприклад: додати поле «термін придатності»"></textarea>
@@ -164,7 +166,7 @@ function start(){
   if (S.token) load(); else showLogin();
 }
 function showLogin(msg){
-  show('s-login'); $('who').textContent = ''; $('l-msg').textContent = msg || ''; $('help').classList.add('hidden'); $('s-help').classList.add('hidden');
+  show('s-login'); $('who').textContent = ''; $('l-msg').textContent = msg || ''; $('help').classList.add('hidden'); closeSheet('s-help'); closeSheet('s-entry');
   $('l-name').value = ls('tmc_email') || '';
 }
 $('l-go').onclick = function(){
@@ -228,7 +230,7 @@ function openEntry(it){
   if (!it) { $('e-name').value = $('q').value.trim(); $('e-art').value = ''; }
   $('e-qty').value = ''; $('e-comment').value = ''; $('e-photo').value = '';
   $('e-place').value = ls('tmc_place') || '';
-  showTotal(); $('s-entry').classList.remove('hidden');
+  showTotal(); openSheet('s-entry');
   setTimeout(function(){ (it ? $('e-qty') : $('e-name')).focus(); }, 50);
 }
 function showTotal(){
@@ -236,7 +238,26 @@ function showTotal(){
   var t = S.data.counted[ckey(c.wh, c.art || '', c.name)];
   $('e-total').textContent = t ? ('Вже внесено по цій позиції: ' + fmt(t) + ' ' + (c.unit || '')) : 'По цій позиції ще нічого не внесено.';
 }
-$('e-back').onclick = function(){ $('s-entry').classList.add('hidden'); search(); $('q').focus(); };
+// Аркуші поверх екрана: стрілка «назад» і системна кнопка «назад» телефона закривають верхній аркуш.
+function openSheet(id){
+  if ($(id).classList.contains('hidden')) { try { history.pushState({ sheet: id }, ''); } catch (e) {} }
+  $(id).classList.remove('hidden');
+}
+function hideSheet(id){
+  if ($(id).classList.contains('hidden')) return;
+  $(id).classList.add('hidden');
+  if (id === 's-entry') { search(); }
+}
+function closeSheet(id){
+  if ($(id).classList.contains('hidden')) return;
+  hideSheet(id);
+  try { if (history.state && history.state.sheet === id) history.back(); } catch (e) {}
+}
+window.addEventListener('popstate', function(){
+  if (!$('s-help').classList.contains('hidden')) hideSheet('s-help');
+  else hideSheet('s-entry');
+});
+$('e-back').onclick = $('e-arrow').onclick = function(){ closeSheet('s-entry'); $('q').focus(); };
 
 function readPhoto(file){
   return new Promise(function(res){
@@ -353,8 +374,9 @@ $('x-print').onclick = function(){ if (need()) window.print(); };
 $('x-mail').onclick = function(){ if (!need()) return; var b = $('x-mail'); b.disabled = true; toast('Надсилаю…');
   call('sendReport', S.token, S.sum.wh, $('s-only').checked, xlsxB64()).then(function(r){ b.disabled = false; toast('Надіслано на ' + r.to + ', файлів: ' + r.files); })
     .catch(function(e){ b.disabled = false; authFail(e) || toast('Не вдалося надіслати'); }); };
-$('help').onclick = function(){ $('s-help').classList.remove('hidden'); $('h-text').focus(); };
-$('h-close').onclick = function(){ $('s-help').classList.add('hidden'); };
+$('help').onclick = function(){ openSheet('s-help'); $('h-text').focus(); };
+$('h-arrow').onclick = function(){ closeSheet('s-help'); };
+$('h-close').onclick = function(){ closeSheet('s-help'); };
 $('h-send').onclick = function(){
   var t = $('h-text').value.trim(), b = $('h-send');
   if (t.length < 3) { toast('Напишіть запит'); return; }
@@ -363,7 +385,7 @@ $('h-send').onclick = function(){
   call('sendRequest', S.token, S.reqId, t, S.data && S.data.warehouses ? S.data.warehouses[S.wh] : '').then(function(r){
     b.disabled = false;
     if (r.error) { toast(r.error); return; }
-    S.reqId = null; $('h-text').value = ''; $('s-help').classList.add('hidden');
+    S.reqId = null; $('h-text').value = ''; closeSheet('s-help');
     toast(r.mailed === false ? 'Запит записано, але лист не пішов' : 'Запит надіслано');
   }).catch(function(e){ b.disabled = false; authFail(e) || toast('Не вдалося надіслати. Перевірте інтернет і натисніть ще раз.'); });
 };
