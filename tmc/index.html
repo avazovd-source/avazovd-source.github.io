@@ -46,6 +46,12 @@
   .toast { position:fixed; left:14px; right:14px; bottom:16px; background:var(--ink); color:#fff; padding:12px 14px; border-radius:10px; z-index:20; text-align:center; }
   .warn { background:#fff; border:1px solid var(--red); color:var(--red); border-radius:10px; padding:10px 12px; margin-bottom:10px; font-size:14px; }
   .note { font-size:13px; opacity:.8; margin-top:8px; }
+  #h-files { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  #h-files .hf { display:flex; align-items:center; gap:6px; max-width:100%; border:1px solid var(--line); border-radius:8px; padding:4px 6px; font-size:13px; background:#fff; }
+  #h-files .hf img { width:36px; height:36px; object-fit:cover; border-radius:4px; }
+  #h-files .hf span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:180px; }
+  #h-files .hf button { width:auto; margin:0; padding:0 4px; background:none; color:var(--red); font-size:20px; line-height:1; border:0; }
+  #h-attach { border-style:dashed; }
   .cancelled { opacity:.45; text-decoration:line-through; }
   .btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .btns button { margin-top:0; padding:11px 8px; font-size:14px; }
   table { width:100%; border-collapse:collapse; font-size:12px; margin-top:10px; background:#fff; }
@@ -136,7 +142,10 @@
   <div class="body">
     <label>Ваш запит</label>
     <textarea id="h-text" rows="7" maxlength="2000" placeholder="Наприклад: додати поле «термін придатності»"></textarea>
-    <div class="note">Запит одразу йде Ділшоду на пошту і записується в аркуш «Запити».</div>
+    <button id="h-attach" class="ghost" type="button">📎 Прикріпити файл (фото, PDF, Excel, Word) — до 3 шт.</button>
+    <input type="file" id="h-file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.csv" style="display:none">
+    <div id="h-files"></div>
+    <div class="note">Запит одразу йде Ділшоду на пошту (з файлами) і записується в аркуш «Запити»; файли зберігаються на Google Диску.</div>
     <button id="h-send">Надіслати запит</button>
     <button id="h-close" class="ghost">Закрити</button>
   </div>
@@ -147,7 +156,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
 <script>
-var S = { token:null, data:null, wh:0, cur:null, queue:[], busy:false };
+var S = { token:null, data:null, wh:0, cur:null, queue:[], busy:false, hfiles:[] };
 function $(id){ return document.getElementById(id); }
 function ls(k, v){ try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e){ return null; } }
 var API_URL = 'https://script.google.com/macros/s/AKfycbxrDnO24txtWQ2nuUDJBbVojpqbI2lyXp201hPdyMYQovFNilpu6hhw6tDe-SA_h5nn/exec';
@@ -385,7 +394,7 @@ $('x-mail').onclick = function(){ if (!need()) return; var b = $('x-mail'); b.di
   }
   function dirty(){
     return (!$('s-entry').classList.contains('hidden') && ($('e-qty').value || $('e-comment').value || $('e-photo').value)) ||
-           (!$('s-help').classList.contains('hidden') && $('h-text').value.trim());
+           (!$('s-help').classList.contains('hidden') && ($('h-text').value.trim() || S.hfiles.length));
   }
   function reset(){ y0 = null; dy = 0; ptr.style.transition = 'transform .2s'; ptr.style.transform = 'translate(-50%,-200px)'; }
   document.addEventListener('touchstart', function(e){
@@ -413,7 +422,7 @@ function checkVersion(){
     v = v.trim();
     if (!v || v === APP_VER) return;
     var busy = (!$('s-entry').classList.contains('hidden') && ($('e-qty').value || $('e-comment').value || $('e-photo').value)) ||
-               (!$('s-help').classList.contains('hidden') && $('h-text').value.trim());
+               (!$('s-help').classList.contains('hidden') && ($('h-text').value.trim() || S.hfiles.length));
     var tried = null; try { tried = sessionStorage.getItem('tmc_ver_try'); } catch (e) {}
     if (busy || tried === v) return;
     try { sessionStorage.setItem('tmc_ver_try', v); } catch (e) {}
@@ -425,15 +434,57 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden) 
 $('help').onclick = function(){ openSheet('s-help'); $('h-text').focus(); };
 $('h-arrow').onclick = function(){ closeSheet('s-help'); };
 $('h-close').onclick = function(){ closeSheet('s-help'); };
+/* Файли до запиту «?»: до 3 шт., фото стискаються до 1600 px, кожен до 10 МБ. */
+var H_MAX = 3, H_MB = 10, H_OK = /\.(jpe?g|png|gif|webp|heic|heif|pdf|docx?|xlsx?|csv)$/i;
+function hSize(n){ return n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' МБ' : Math.max(1, Math.round(n / 1024)) + ' КБ'; }
+function hDraw(){
+  $('h-files').innerHTML = S.hfiles.map(function(f, i){
+    return '<div class="hf">' + (f.thumb ? '<img src="' + f.thumb + '" alt="">' : '📄') + '<span>' + esc(f.name) + ' · ' + hSize(f.size) + '</span><button type="button" data-i="' + i + '" aria-label="Прибрати">×</button></div>';
+  }).join('');
+  $('h-attach').disabled = S.hfiles.length >= H_MAX;
+}
+function hShrink(file){
+  return new Promise(function(res){
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 400 * 1024) { res(null); return; }
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function(){
+      try { var k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.82)); } catch (e) { URL.revokeObjectURL(url); res(null); }
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); res(null); };
+    img.src = url;
+  });
+}
+function hRead(file){ return new Promise(function(res, rej){ var r = new FileReader(); r.onload = function(){ res(r.result); }; r.onerror = function(){ rej(r.error); }; r.readAsDataURL(file); }); }
+$('h-attach').onclick = function(){ $('h-file').click(); };
+$('h-file').onchange = function(){
+  [].slice.call(this.files || []).forEach(function(file){
+    if (S.hfiles.length >= H_MAX) { toast('Не більше ' + H_MAX + ' файлів'); return; }
+    if (!/^image\//.test(file.type) && !H_OK.test(file.name)) { toast('Дозволені фото, PDF, Excel, Word, CSV'); return; }
+    var f = { name: file.name || 'фото.jpg', type: file.type, size: file.size, data: null, thumb: null };
+    S.hfiles.push(f); hDraw();
+    hShrink(file).then(function(small){ return small || hRead(file); }).then(function(url){
+      var b64 = String(url).split(',')[1] || '', bytes = Math.floor(b64.length * 3 / 4);
+      if (/^data:image\/jpeg/.test(url) && !/^image\/jpeg$/.test(file.type)) { f.type = 'image/jpeg'; f.name = f.name.replace(/\.[^.]+$/, '') + '.jpg'; }
+      if (bytes > H_MB * 1048576) { S.hfiles.splice(S.hfiles.indexOf(f), 1); toast('Файл більший за ' + H_MB + ' МБ'); hDraw(); return; }
+      f.data = b64; f.size = bytes; if (/^image\//.test(f.type)) f.thumb = url; hDraw();
+    }).catch(function(){ S.hfiles.splice(S.hfiles.indexOf(f), 1); toast('Не вдалося прочитати файл'); hDraw(); });
+  });
+  this.value = '';
+};
+$('h-files').onclick = function(e){ var i = e.target.getAttribute && e.target.getAttribute('data-i'); if (i != null) { S.hfiles.splice(Number(i), 1); hDraw(); } };
 $('h-send').onclick = function(){
   var t = $('h-text').value.trim(), b = $('h-send');
   if (t.length < 3) { toast('Напишіть запит'); return; }
+  if (S.hfiles.some(function(f){ return !f.data; })) { toast('Зачекайте, файл ще готується…'); return; }
+  var hf = S.hfiles.map(function(f){ return { name: f.name, type: f.type, data: f.data }; });
   if (!S.reqId) S.reqId = 'Q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  b.disabled = true; toast('Надсилаю…');
-  call('sendRequest', S.token, S.reqId, t, S.data && S.data.warehouses ? S.data.warehouses[S.wh] : '').then(function(r){
+  b.disabled = true; toast(hf.length ? 'Надсилаю з файлами…' : 'Надсилаю…');
+  call('sendRequest', S.token, S.reqId, t, S.data && S.data.warehouses ? S.data.warehouses[S.wh] : '', hf).then(function(r){
     b.disabled = false;
     if (r.error) { toast(r.error); return; }
-    S.reqId = null; $('h-text').value = ''; closeSheet('s-help');
+    S.reqId = null; $('h-text').value = ''; S.hfiles = []; hDraw(); closeSheet('s-help');
     toast(r.mailed === false ? 'Запит записано, але лист не пішов' : 'Запит надіслано');
   }).catch(function(e){ b.disabled = false; authFail(e) || toast('Не вдалося надіслати. Перевірте інтернет і натисніть ще раз.'); });
 };
