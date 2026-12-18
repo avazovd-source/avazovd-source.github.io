@@ -59,6 +59,15 @@
   td.num, th.num { text-align:right; white-space:nowrap; } .short { color:var(--red); font-weight:700; } .over { color:var(--green); }
   .chk { display:flex; align-items:center; gap:8px; margin:10px 0; font-size:14px; } .chk input { width:auto; }
   #print-title { display:none; }
+  /* Компактна форма внесення, щоб кнопки було видно без прокрутки (18.12.2026) */
+  #s-entry header { padding-top:calc(12px + env(safe-area-inset-top)); padding-bottom:8px; min-height:calc(62px + env(safe-area-inset-top)); }
+  #s-entry header h1 { font-size:16px; } #s-entry header .sub { font-size:12px; }
+  #s-entry .back { top:calc(10px + env(safe-area-inset-top)); width:40px; height:40px; font-size:22px; }
+  #s-entry .body { padding:8px 12px; }
+  #s-entry label { margin:8px 0 3px; font-size:12px; }
+  #s-entry input, #s-entry select { padding:9px 10px; font-size:16px; }
+  #s-entry .qty { font-size:22px; }
+  .e-btns { margin-top:12px; } .e-btns button { padding:12px 8px; font-size:15px; }
   @media print {
     header, .chips, .tabs, .btns, .chk, #s-note, .toast, #q-warn { display:none !important; }
     body { background:#fff; } main { padding:0; max-width:none; } #print-title { display:block; font-size:13px; margin-bottom:6px; }
@@ -124,15 +133,16 @@
     </div>
     <label>Кількість <span id="e-u"></span></label>
     <input id="e-qty" class="qty" inputmode="decimal" autocomplete="off">
-    <label>Місце зберігання</label>
-    <input id="e-place" list="places" autocomplete="off" placeholder="стелаж, кімната, шафа">
-    <datalist id="places"></datalist>
+    <div class="hidden"><!-- Місце зберігання: приховано 18.12.2026 за запитом Семашкіної -->
+      <label>Місце зберігання</label>
+      <input id="e-place" list="places" autocomplete="off" placeholder="стелаж, кімната, шафа">
+      <datalist id="places"></datalist>
+    </div>
     <label>Коментар</label>
     <input id="e-comment" autocomplete="off">
     <label>Фото</label>
     <input id="e-photo" type="file" accept="image/*" capture="environment">
-    <button id="e-save">Зберегти</button>
-    <button id="e-back" class="ghost">До пошуку</button>
+    <div class="btns e-btns"><button id="e-back" class="ghost">До пошуку</button><button id="e-save">Зберегти</button></div>
     <div class="note" id="e-total"></div>
   </div>
 </div>
@@ -240,7 +250,7 @@ function openEntry(it){
   $('e-u').textContent = it ? '(' + it[3] + ')' : '';
   if (!it) { $('e-name').value = $('q').value.trim(); $('e-art').value = ''; }
   $('e-qty').value = ''; $('e-comment').value = ''; $('e-photo').value = '';
-  $('e-place').value = ls('tmc_place') || '';
+  $('e-place').value = '';
   showTotal(); openSheet('s-entry');
   setTimeout(function(){ (it ? $('e-qty') : $('e-name')).focus(); }, 50);
 }
@@ -416,7 +426,7 @@ $('x-mail').onclick = function(){ if (!need()) return; var b = $('x-mail'); b.di
   document.addEventListener('touchcancel', reset, { passive: true });
 })();
 // Самооновлення: якщо на сервері новіша версія сторінки, перезавантажуємо її в обхід кешу телефона.
-var APP_VER = '2026-12-16.7';
+var APP_VER = '2026-12-18.1';
 function checkVersion(){
   fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = v.trim();
