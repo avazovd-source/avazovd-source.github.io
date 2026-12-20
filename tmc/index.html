@@ -304,7 +304,7 @@ $('e-save').onclick = function(){
   var place = $('e-place').value.trim(); ls('tmc_place', place);
   $('e-save').disabled = true;
   readPhoto($('e-photo').files[0]).then(function(photo){
-    var e = { id: 'T' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), wh: c.wh, art: c.art || '', name: c.name, unit: c.unit, qty: qty, place: place, comment: $('e-comment').value.trim(), isNew: c.isNew, photo: photo };
+    var e = { id: 'T' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), wh: c.wh, art: c.art || '', name: c.name, unit: c.unit, qty: qty, place: place, comment: $('e-comment').value.trim(), isNew: c.isNew, photo: photo, _u: (S.data && S.data.email) || '' };
     S.queue.push(e); saveQueue(); bump(e, qty);
     if (c.isNew) {
       var wi = S.data.warehouses.indexOf(c.wh);
@@ -331,14 +331,21 @@ function renderQueue(){
   $('q-retry').onclick = flush;
 }
 function flush(){
-  if (S.busy || !S.queue.length) return;
+  // 20.12.2026: надсилаємо лише записи того, хто зараз увійшов (чужі чекають свого автора).
+  var me = (S.data && S.data.email) || '', qi = -1;
+  for (var i = 0; i < S.queue.length; i++) if (!S.queue[i]._u || S.queue[i]._u === me) { qi = i; break; }
+  if (S.busy || qi < 0 || !S.token) return;
   S.busy = true;
-  var e = S.queue[0];
+  var e = S.queue[qi];
   call('saveEntry', S.token, e).then(function(r){
     S.busy = false;
-    if (r && r.error) { toast(r.error); bump(e, -e.qty); }
-    S.queue.shift(); saveQueue(); renderQueue(); flush();
-  }).catch(function(){ S.busy = false; renderQueue(); });
+    if (r && r.error) {
+      // Відхилений запис не зникає: переносимо у «відхилені» в телефоні.
+      toast('Запис не прийнято: ' + r.error); bump(e, -e.qty);
+      try { var bad = JSON.parse(ls('tmc_queue_bad') || '[]'); var c = {}; for (var k in e) c[k] = e[k]; c.photo = ''; c._err = r.error; bad.push(c); ls('tmc_queue_bad', JSON.stringify(bad.slice(-50))); } catch (x) {}
+    }
+    S.queue = S.queue.filter(function(x){ return x.id !== e.id; }); saveQueue(); renderQueue(); flush();
+  }).catch(function(err){ S.busy = false; if (!authFail(err)) renderQueue(); });
 }
 window.addEventListener('online', flush);
 
